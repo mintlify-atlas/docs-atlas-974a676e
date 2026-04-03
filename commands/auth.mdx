@@ -1,0 +1,227 @@
+---
+title: "gh auth"
+description: "Manage GitHub authentication credentials from the command line"
+---
+
+Authenticate with GitHub hosts, manage stored credentials, and configure git to use the GitHub CLI as a credential helper.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh auth login">
+    Authenticate with a GitHub host. The default hostname is `github.com`, overridable with `--hostname`.
+
+    The default authentication mode is a web-based browser flow. After completion, an authentication token will be stored securely in the system credential store. If a credential store is not found, the token falls back to a plain text file.
+
+    Pass `--with-token` to supply a personal access token (classic) via standard input. The minimum required scopes are: `repo`, `read:org`, and `gist`.
+
+    ```bash
+    gh auth login [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--hostname` | `-h` | string | - | The hostname of the GitHub instance to authenticate with |
+    | `--scopes` | `-s` | strings | - | Additional authentication scopes to request |
+    | `--with-token` | - | bool | `false` | Read token from standard input |
+    | `--web` | `-w` | bool | `false` | Open a browser to authenticate |
+    | `--clipboard` | `-c` | bool | `false` | Copy one-time OAuth device code to clipboard |
+    | `--git-protocol` | `-p` | string | - | The protocol to use for git operations on this host (`ssh` or `https`) |
+    | `--insecure-storage` | - | bool | `false` | Save authentication credentials in plain text instead of credential store |
+    | `--skip-ssh-key` | - | bool | `false` | Skip generate/upload SSH key prompt when using `--git-protocol ssh` |
+
+    **Examples:**
+
+    ```bash
+    # Start interactive setup
+    gh auth login
+
+    # Open a browser to authenticate and copy one-time OAuth code to clipboard
+    gh auth login --web --clipboard
+
+    # Authenticate against github.com by reading the token from a file
+    gh auth login --with-token < mytoken.txt
+
+    # Authenticate with a specific GitHub Enterprise host
+    gh auth login --hostname enterprise.internal
+    ```
+  </Accordion>
+
+  <Accordion title="gh auth logout">
+    Remove authentication for a GitHub account. This command removes the stored authentication configuration locally and does **not** revoke the token from GitHub.
+
+    ```bash
+    gh auth logout [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--hostname` | `-h` | string | - | The hostname of the GitHub instance to log out of |
+    | `--user` | `-u` | string | - | The account to log out of |
+
+    **Examples:**
+
+    ```bash
+    # Select what host and account to log out of via a prompt
+    gh auth logout
+
+    # Log out of a specific host and specific account
+    gh auth logout --hostname enterprise.internal --user monalisa
+    ```
+  </Accordion>
+
+  <Accordion title="gh auth status">
+    Display the active account and authentication state for each known GitHub host. For each host, authentication is tested and any issues are included in the output.
+
+    If any account has authentication issues, the command exits with code 1 and writes to stderr. When using `--json`, the command always exits with 0 unless there is a fatal error.
+
+    ```bash
+    gh auth status [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--hostname` | `-h` | string | - | Check only a specific hostname's auth status |
+    | `--show-token` | `-t` | bool | `false` | Display the auth token in plain text |
+    | `--active` | `-a` | bool | `false` | Display the active account only |
+    | `--json` | - | strings | - | Output JSON with specified fields (available: `hosts`) |
+    | `--jq` | - | string | - | Filter JSON output using a jq expression |
+    | `--template` | - | string | - | Format JSON output using a Go template |
+
+    **Examples:**
+
+    ```bash
+    # Display authentication status for all accounts on all hosts
+    gh auth status
+
+    # Display the active account only on a specific host
+    gh auth status --active --hostname github.example.com
+
+    # Display tokens in plain text
+    gh auth status --show-token
+
+    # Format authentication status as JSON
+    gh auth status --json hosts
+
+    # Include plain text token in JSON output
+    gh auth status --json hosts --show-token
+
+    # Format hosts as a flat JSON array
+    gh auth status --json hosts --jq '.hosts | add'
+    ```
+  </Accordion>
+
+  <Accordion title="gh auth refresh">
+    Expand or fix the permission scopes for stored credentials for the active account.
+
+    `--scopes` accepts a comma-separated list of scopes to add. If no scopes are provided, the command maintains previously added scopes.
+
+    `--remove-scopes` accepts a comma-separated list of scopes to remove. Removal is idempotent. The minimum set (`repo`, `read:org`, and `gist`) cannot be removed.
+
+    `--reset-scopes` resets credentials to the default minimum set of scopes.
+
+    ```bash
+    gh auth refresh [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--hostname` | `-h` | string | - | The GitHub host to use for authentication |
+    | `--scopes` | `-s` | strings | - | Additional authentication scopes to add |
+    | `--remove-scopes` | `-r` | strings | - | Authentication scopes to remove |
+    | `--reset-scopes` | - | bool | `false` | Reset authentication scopes to the default minimum set |
+    | `--clipboard` | `-c` | bool | `false` | Copy one-time OAuth device code to clipboard |
+    | `--insecure-storage` | - | bool | `false` | Save authentication credentials in plain text instead of credential store |
+
+    **Examples:**
+
+    ```bash
+    # Open a browser to add write:org and read:public_key scopes
+    gh auth refresh --scopes write:org,read:public_key
+
+    # Ensure credentials have the correct minimum scopes
+    gh auth refresh
+
+    # Idempotently remove the delete_repo scope
+    gh auth refresh --remove-scopes delete_repo
+
+    # Re-authenticate with the default minimum scopes
+    gh auth refresh --reset-scopes
+    ```
+  </Accordion>
+
+  <Accordion title="gh auth switch">
+    Switch the active account for a GitHub host.
+
+    If a host has exactly two accounts, the active account switches automatically. If there are more than two accounts, specify the target with `--user` or select via an interactive prompt.
+
+    ```bash
+    gh auth switch [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--hostname` | `-h` | string | - | The hostname of the GitHub instance to switch account for |
+    | `--user` | `-u` | string | - | The account to switch to |
+
+    **Examples:**
+
+    ```bash
+    # Select what host and account to switch to via a prompt
+    gh auth switch
+
+    # Switch to a specific user on a specific host
+    gh auth switch --hostname enterprise.internal --user monalisa
+    ```
+  </Accordion>
+
+  <Accordion title="gh auth token">
+    Print the authentication token `gh` uses for a hostname and account.
+
+    Without `--hostname`, the default host is used. Without `--user`, the active account for the host is used.
+
+    ```bash
+    gh auth token [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--hostname` | `-h` | string | - | The hostname of the GitHub instance authenticated with |
+    | `--user` | `-u` | string | - | The account to output the token for |
+
+    **Examples:**
+
+    ```bash
+    # Print the token for the default host and active account
+    gh auth token
+
+    # Print the token for a specific host and user
+    gh auth token --hostname enterprise.internal --user monalisa
+    ```
+  </Accordion>
+
+  <Accordion title="gh auth setup-git">
+    Configure `git` to use GitHub CLI as a credential helper.
+
+    By default, sets up the credential helper for all authenticated hosts. If no hosts are authenticated, the command fails. Use `--hostname` to configure a single host. Use `--force` to configure a host that is not currently authenticated.
+
+    ```bash
+    gh auth setup-git [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--hostname` | `-h` | string | - | The hostname to configure git for |
+    | `--force` | `-f` | bool | `false` | Force setup even if the host is not known. Must be used with `--hostname` |
+
+    **Examples:**
+
+    ```bash
+    # Configure git to use GitHub CLI as the credential helper for all authenticated hosts
+    gh auth setup-git
+
+    # Configure git for a specific enterprise host
+    gh auth setup-git --hostname enterprise.internal
+    ```
+  </Accordion>
+</AccordionGroup>

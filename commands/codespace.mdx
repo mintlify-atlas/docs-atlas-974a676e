@@ -1,0 +1,311 @@
+---
+title: "gh codespace"
+description: "Manage GitHub Codespaces from the command line"
+---
+
+Connect to, create, manage, and monitor your GitHub Codespaces without leaving the terminal.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh codespace create">
+    Create a new codespace for a repository. Prompts interactively for repository, branch, devcontainer, and machine type when not provided.
+
+    ```bash
+    gh codespace create [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--repo`, `-R` | string | - | Repository name with owner: `user/repo` |
+    | `--branch`, `-b` | string | - | Repository branch |
+    | `--location`, `-l` | string | - | Location: `{EastUs\|SouthEastAsia\|WestEurope\|WestUs2}` (auto-detected if not provided) |
+    | `--machine`, `-m` | string | - | Hardware specifications for the VM |
+    | `--devcontainer-path` | string | - | Path to the `devcontainer.json` file to use when creating codespace |
+    | `--idle-timeout` | duration | `0` | Allowed inactivity before codespace is stopped, e.g. `"10m"`, `"1h"` |
+    | `--retention-period` | duration | - | Allowed time after shutting down before the codespace is automatically deleted (maximum 30 days), e.g. `"1h"`, `"72h"` |
+    | `--default-permissions` | bool | `false` | Do not prompt to accept additional permissions requested by the codespace |
+    | `--display-name`, `-d` | string | - | Display name for the codespace (48 characters or less) |
+    | `--status`, `-s` | bool | `false` | Show status of post-create command and dotfiles |
+    | `--web`, `-w` | bool | `false` | Create codespace from browser (cannot be used with `--display-name`, `--idle-timeout`, or `--retention-period`) |
+
+    **Example:**
+    ```bash
+    gh codespace create --repo github/cli --branch main --machine basicLinux32gb
+    ```
+  </Accordion>
+
+  <Accordion title="gh codespace list">
+    List codespaces of the authenticated user. Organization administrators may also list all codespaces billed to the organization.
+
+    ```bash
+    gh codespace list [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--limit`, `-L` | int | `30` | Maximum number of codespaces to list |
+    | `--repo`, `-R` | string | - | Repository name with owner: `user/repo` |
+    | `--org`, `-o` | string | - | The login handle of the organization to list codespaces for (admin-only) |
+    | `--user`, `-u` | string | - | The username to list codespaces for (used with `--org`) |
+    | `--web`, `-w` | bool | `false` | List codespaces in the web browser (cannot be used with `--user` or `--org`) |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh codespace list --repo github/cli --limit 10
+    ```
+  </Accordion>
+
+  <Accordion title="gh codespace view">
+    View details about a codespace. If run inside a codespace without specifying `--codespace`, shows details for the current codespace.
+
+    ```bash
+    gh codespace view [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--codespace`, `-c` | string | - | Name of the codespace |
+    | `--repo`, `-R` | string | - | Filter codespace selection by repository name (`user/repo`) |
+    | `--repo-owner` | string | - | Filter codespace selection by repository owner (username or org) |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh codespace view --codespace my-codespace-name-12345
+    gh codespace view --json displayName,machineDisplayName,state
+    ```
+  </Accordion>
+
+  <Accordion title="gh codespace ssh">
+    SSH into a codespace. Automatically generates a public/private SSH key pair if none exists. Supports `--config` for OpenSSH integration.
+
+    ```bash
+    gh codespace ssh [flags] [-- <ssh-flags>...] [<command>]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--codespace`, `-c` | string | - | Name of the codespace |
+    | `--repo`, `-R` | string | - | Filter codespace selection by repository name (`user/repo`) |
+    | `--repo-owner` | string | - | Filter codespace selection by repository owner (username or org) |
+    | `--profile` | string | - | Name of the SSH profile to use |
+    | `--server-port` | int | `0` | SSH server port number (`0` picks an unused port) |
+    | `--config` | bool | `false` | Write OpenSSH configuration to stdout |
+    | `--debug`, `-d` | bool | `false` | Log debug data to a file |
+    | `--debug-file` | string | - | Path of the file to log debug data to |
+
+    **Example:**
+    ```bash
+    gh codespace ssh
+    gh codespace ssh --config > ~/.ssh/codespaces
+    printf 'Match all\nInclude ~/.ssh/codespaces\n' >> ~/.ssh/config
+    ```
+  </Accordion>
+
+  <Accordion title="gh codespace cp">
+    Copy files between the local and remote file systems using `scp`. A `remote:` prefix on any file name argument indicates a remote path.
+
+    ```bash
+    gh codespace cp [-e] [-r] [-- [<scp flags>...]] <sources>... <dest>
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--codespace`, `-c` | string | - | Name of the codespace |
+    | `--repo`, `-R` | string | - | Filter codespace selection by repository name (`user/repo`) |
+    | `--repo-owner` | string | - | Filter codespace selection by repository owner (username or org) |
+    | `--recursive`, `-r` | bool | `false` | Recursively copy directories |
+    | `--expand`, `-e` | bool | `false` | Expand remote file names on remote shell |
+    | `--profile`, `-p` | string | - | Name of the SSH profile to use |
+
+    **Example:**
+    ```bash
+    gh codespace cp -e README.md 'remote:/workspaces/$RepositoryName/'
+    gh codespace cp -e 'remote:~/*.go' ./gofiles/
+    ```
+  </Accordion>
+
+  <Accordion title="gh codespace code">
+    Open a codespace in Visual Studio Code.
+
+    ```bash
+    gh codespace code [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--codespace`, `-c` | string | - | Name of the codespace |
+    | `--repo`, `-R` | string | - | Filter codespace selection by repository name (`user/repo`) |
+    | `--repo-owner` | string | - | Filter codespace selection by repository owner (username or org) |
+    | `--insiders` | bool | `false` | Use the insiders version of Visual Studio Code |
+    | `--web`, `-w` | bool | `false` | Use the web version of Visual Studio Code |
+
+    **Example:**
+    ```bash
+    gh codespace code --codespace my-codespace --insiders
+    ```
+  </Accordion>
+
+  <Accordion title="gh codespace delete">
+    Delete codespaces based on selection criteria. All codespaces for the authenticated user can be deleted, as well as codespaces for a specific repository or older than N days. Organization administrators may delete any codespace billed to the organization.
+
+    ```bash
+    gh codespace delete [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--codespace`, `-c` | string | - | Name of the codespace |
+    | `--repo`, `-R` | string | - | Filter codespace selection by repository name (`user/repo`) |
+    | `--repo-owner` | string | - | Filter codespace selection by repository owner (username or org) |
+    | `--all` | bool | `false` | Delete all codespaces |
+    | `--days` | uint16 | `0` | Delete codespaces older than N days |
+    | `--force`, `-f` | bool | `false` | Skip confirmation for codespaces that contain unsaved changes |
+    | `--org`, `-o` | string | - | The login handle of the organization (admin-only) |
+    | `--user`, `-u` | string | - | The username to delete codespaces for (used with `--org`) |
+
+    **Example:**
+    ```bash
+    gh codespace delete --all --days 7
+    gh codespace delete --repo github/cli --force
+    ```
+  </Accordion>
+
+  <Accordion title="gh codespace edit">
+    Edit a codespace's display name or machine type.
+
+    ```bash
+    gh codespace edit [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--codespace`, `-c` | string | - | Name of the codespace |
+    | `--repo`, `-R` | string | - | Filter codespace selection by repository name (`user/repo`) |
+    | `--repo-owner` | string | - | Filter codespace selection by repository owner (username or org) |
+    | `--display-name`, `-d` | string | - | Set the display name |
+    | `--machine`, `-m` | string | - | Set hardware specifications for the VM |
+
+    **Example:**
+    ```bash
+    gh codespace edit --display-name "My Dev Environment"
+    gh codespace edit --machine standardLinux32gb
+    ```
+  </Accordion>
+
+  <Accordion title="gh codespace stop">
+    Stop a running codespace.
+
+    ```bash
+    gh codespace stop [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--codespace`, `-c` | string | - | Name of the codespace |
+    | `--repo`, `-R` | string | - | Filter codespace selection by repository name (`user/repo`) |
+    | `--repo-owner` | string | - | Filter codespace selection by repository owner (username or org) |
+    | `--org`, `-o` | string | - | The login handle of the organization (admin-only) |
+    | `--user`, `-u` | string | - | The username to stop codespace for (used with `--org`) |
+
+    **Example:**
+    ```bash
+    gh codespace stop --codespace my-codespace-name-12345
+    ```
+  </Accordion>
+
+  <Accordion title="gh codespace rebuild">
+    Rebuild a codespace. Your code and any current changes will be preserved. A full rebuild also removes cached Docker images.
+
+    ```bash
+    gh codespace rebuild [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--codespace`, `-c` | string | - | Name of the codespace |
+    | `--repo`, `-R` | string | - | Filter codespace selection by repository name (`user/repo`) |
+    | `--repo-owner` | string | - | Filter codespace selection by repository owner (username or org) |
+    | `--full` | bool | `false` | Perform a full rebuild (also removes cached Docker images) |
+
+    **Example:**
+    ```bash
+    gh codespace rebuild --full
+    ```
+  </Accordion>
+
+  <Accordion title="gh codespace logs">
+    Access codespace creation logs.
+
+    ```bash
+    gh codespace logs [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--codespace`, `-c` | string | - | Name of the codespace |
+    | `--repo`, `-R` | string | - | Filter codespace selection by repository name (`user/repo`) |
+    | `--repo-owner` | string | - | Filter codespace selection by repository owner (username or org) |
+    | `--follow`, `-f` | bool | `false` | Tail and follow the logs |
+
+    **Example:**
+    ```bash
+    gh codespace logs --follow
+    ```
+  </Accordion>
+
+  <Accordion title="gh codespace ports">
+    List ports in a codespace.
+
+    ```bash
+    gh codespace ports [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--codespace`, `-c` | string | - | Name of the codespace |
+    | `--repo`, `-R` | string | - | Filter codespace selection by repository name (`user/repo`) |
+    | `--repo-owner` | string | - | Filter codespace selection by repository owner (username or org) |
+    | `--json` | string | - | Output JSON with specified fields (`sourcePort`, `visibility`, `label`, `browseUrl`) |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Subcommands:**
+
+    `gh codespace ports forward <remote-port>:<local-port>...` — Forward one or more ports from the codespace to localhost.
+
+    `gh codespace ports visibility <port>:{public|private|org}...` — Change the visibility of a forwarded port.
+
+    **Example:**
+    ```bash
+    gh codespace ports
+    gh codespace ports forward 3000:3000 8080:8080
+    gh codespace ports visibility 80:org 3000:private 8000:public
+    ```
+  </Accordion>
+
+  <Accordion title="gh codespace jupyter">
+    Open a codespace in JupyterLab. Starts a Jupyter server inside the codespace and opens it in your browser.
+
+    ```bash
+    gh codespace jupyter [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--codespace`, `-c` | string | - | Name of the codespace |
+    | `--repo`, `-R` | string | - | Filter codespace selection by repository name (`user/repo`) |
+    | `--repo-owner` | string | - | Filter codespace selection by repository owner (username or org) |
+
+    **Example:**
+    ```bash
+    gh codespace jupyter
+    ```
+  </Accordion>
+</AccordionGroup>

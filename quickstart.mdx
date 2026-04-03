@@ -1,80 +1,233 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Get GitHub CLI installed, authenticated, and working in under five minutes."
 ---
 
-## Get started in three steps
+## Prerequisites
 
-Get your documentation site running locally and make your first customization.
+- A GitHub account (GitHub.com, GitHub Enterprise Cloud, or GitHub Enterprise Server 2.20+)
+- A terminal (bash, zsh, fish, or PowerShell)
 
-### Step 1: Set up your local environment
+---
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<Steps>
+  <Step title="Install gh">
+    Choose the command for your platform:
 
-### Step 2: Deploy your changes
+    <CodeGroup>
+      ```shell macOS (Homebrew)
+      brew install gh
+      ```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+      ```bash Linux (apt)
+      (type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
+      	&& sudo mkdir -p -m 755 /etc/apt/keyrings \
+      	&& out=$(mktemp) && wget -nv -O$out https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+      	&& cat $out | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
+      	&& sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+      	&& sudo mkdir -p -m 755 /etc/apt/sources.list.d \
+      	&& echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
+      	&& sudo apt update \
+      	&& sudo apt install gh -y
+      ```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+      ```pwsh Windows (WinGet)
+      winget install --id GitHub.cli
+      ```
+    </CodeGroup>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    For all platforms and package managers, see the [installation guide](/installation).
 
-### Step 3: Go live
+    Verify the installation:
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    ```shell
+    gh version
+    ```
+  </Step>
+
+  <Step title="Authenticate with GitHub">
+    Run the interactive login flow:
+
+    ```shell
+    gh auth login
+    ```
+
+    `gh auth login` prompts you for:
+
+    1. **Where you use GitHub** — choose `GitHub.com` or enter your GitHub Enterprise Server hostname.
+    2. **Protocol for git operations** — `HTTPS` or `SSH`. If you choose SSH, `gh` detects existing SSH keys and offers to upload one, or generate a new key pair.
+    3. **How to authenticate** — the default is a browser-based OAuth flow. A one-time code is printed to your terminal; `gh` opens your browser so you can paste it and authorize the app.
+
+    After completion, your token is stored securely in your system credential store. Run `gh auth status` to confirm which account is active and where the token is stored.
+
+    <Tip>
+      In CI/headless environments, set the `GH_TOKEN` environment variable instead of running `gh auth login`. In GitHub Actions, use `GH_TOKEN: ${{ github.token }}`.
+    </Tip>
+
+    **Alternative: authenticate with a personal access token**
+
+    ```shell
+    gh auth login --with-token < mytoken.txt
+    ```
+
+    The token must have at minimum the `repo`, `read:org`, and `gist` scopes.
+  </Step>
+
+  <Step title="Check your GitHub status">
+    See open items assigned to you across all repositories you're subscribed to:
+
+    ```shell
+    gh status
+    ```
+
+    `gh status` displays five sections in a side-by-side layout:
+
+    - **Assigned Issues** — open issues assigned to you
+    - **Assigned Pull Requests** — open PRs assigned to you
+    - **Review Requests** — PRs where your review is requested
+    - **Mentions** — recent threads where you were @mentioned
+    - **Repository Activity** — new issues, PRs, and comments in repos you watch
+
+    Narrow results to a single organization or exclude noisy repos:
+
+    ```shell
+    # Limit to one organization
+    gh status -o my-org
+
+    # Exclude specific repositories
+    gh status -e owner/repo1 -e owner/repo2
+    ```
+  </Step>
+
+  <Step title="Clone a repository">
+    ```shell
+    gh repo clone owner/repo
+    ```
+
+    This is equivalent to `git clone` but resolves the full GitHub URL for you and sets up the remote automatically.
+
+    You can also clone your own repositories by name:
+
+    ```shell
+    gh repo clone my-repo
+    ```
+  </Step>
+
+  <Step title="List pull requests">
+    Inside a cloned repository, list open pull requests:
+
+    ```shell
+    gh pr list
+    ```
+
+    Filter by state, label, or assignee:
+
+    ```shell
+    # List closed PRs
+    gh pr list --state closed
+
+    # List PRs assigned to you
+    gh pr list --assignee @me
+
+    # List PRs with a specific label
+    gh pr list --label bug
+    ```
+
+    Check out a pull request locally to review or test it:
+
+    ```shell
+    gh pr checkout 321
+    ```
+  </Step>
+
+  <Step title="Create an issue">
+    Open the interactive issue creation flow:
+
+    ```shell
+    gh issue create
+    ```
+
+    `gh` prompts you for a title and body. To skip the prompts, pass flags directly:
+
+    ```shell
+    gh issue create --title "Fix login redirect" --body "Users are redirected to 404 after OAuth." --label bug
+    ```
+
+    List existing issues at any time:
+
+    ```shell
+    gh issue list
+    ```
+  </Step>
+
+  <Step title="Create a pull request">
+    Push your branch and open the interactive PR creation flow:
+
+    ```shell
+    gh pr create
+    ```
+
+    `gh` pre-fills the title from your branch name and the body from your commit messages. To create a PR non-interactively:
+
+    ```shell
+    gh pr create --title "Add login redirect fix" --body "Resolves #42" --base main
+    ```
+
+    To open the PR in your browser after creation, add `--web`:
+
+    ```shell
+    gh pr create --web
+    ```
+
+    After your PR is merged, clean up the local branch:
+
+    ```shell
+    gh pr list --state merged
+    ```
+  </Step>
+
+  <Step title="Set up shell completion">
+    Enable tab completion for `gh` commands in your shell.
+
+    <CodeGroup>
+      ```bash bash
+      # Add to ~/.bashrc or ~/.bash_profile
+      eval "$(gh completion -s bash)"
+      ```
+
+      ```zsh zsh
+      # Add to ~/.zshrc
+      eval "$(gh completion -s zsh)"
+      ```
+
+      ```fish fish
+      # Add to ~/.config/fish/config.fish
+      gh completion -s fish | source
+      ```
+
+      ```pwsh PowerShell
+      # Add to your PowerShell profile ($PROFILE)
+      gh completion -s powershell | Out-String | Invoke-Expression
+      ```
+    </CodeGroup>
+
+    Reload your shell after adding the line, then press <kbd>Tab</kbd> after any `gh` command to see available subcommands and flags.
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Installation" icon="download" href="/installation">
+    All package managers, precompiled binaries, and build-from-source instructions.
+  </Card>
+  <Card title="Configuration" icon="sliders" href="/configuration/settings">
+    Set default editors, pagers, git protocols, and per-host settings.
+  </Card>
+  <Card title="Extensions" icon="puzzle-piece" href="/guides/extensions">
+    Discover and install community extensions that add new commands to `gh`.
+  </Card>
+  <Card title="API access" icon="terminal" href="/guides/api-access">
+    Make authenticated REST and GraphQL calls directly from your shell.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

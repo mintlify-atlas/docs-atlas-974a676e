@@ -1,0 +1,289 @@
+---
+title: API Access with gh api
+description: Make authenticated REST and GraphQL requests to the GitHub API, process JSON responses with jq, format output with Go templates, and paginate through results.
+---
+
+The `gh api` command lets you make authenticated HTTP requests to the GitHub REST and GraphQL APIs from the command line. It handles authentication automatically using your `gh` credentials and supports rich output formatting.
+
+```bash
+gh api <endpoint>
+```
+
+The endpoint is either a GitHub API v3 REST path or the literal string `graphql` for API v4.
+
+## Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--method` | `-X` | The HTTP method for the request (default: `GET`, or `POST` when fields are provided) |
+| `--field` | `-F` | Add a typed parameter in `key=value` format |
+| `--raw-field` | `-f` | Add a string parameter in `key=value` format |
+| `--header` | `-H` | Add an HTTP request header in `key:value` format |
+| `--input` | | File to use as the request body (`-` reads from stdin) |
+| `--silent` | | Do not print the response body |
+| `--verbose` | | Include full HTTP request and response in the output |
+| `--include` | `-i` | Include HTTP response status line and headers in the output |
+| `--jq` | `-q` | Filter the response using a jq expression |
+| `--template` | `-t` | Format JSON output using a Go template |
+| `--paginate` | | Fetch all pages of results automatically |
+| `--slurp` | | Combine all paginated pages into a single JSON array (requires `--paginate`) |
+| `--cache` | | Cache the response for the given duration, e.g. `3600s`, `60m`, `1h` |
+| `--preview` | `-p` | Opt into GitHub API preview features (omit the `-preview` suffix from the name) |
+| `--hostname` | | Make the request to a specific GitHub host (default: `github.com`) |
+
+## URL Placeholders
+
+The endpoint argument supports these placeholders, which are resolved from the repository in the current directory or from the `GH_REPO` environment variable:
+
+| Placeholder | Resolves to |
+|---|---|
+| `{owner}` | Repository owner |
+| `{repo}` | Repository name |
+| `{branch}` | Current branch |
+
+```bash
+# These two commands are equivalent when run inside a repo
+gh api repos/{owner}/{repo}/releases
+gh api repos/cli/cli/releases
+```
+
+<Note>
+In some shells (e.g. PowerShell), you may need to quote values containing `{...}` to prevent the shell from interpreting curly braces.
+</Note>
+
+## REST API Examples
+
+<CodeGroup>
+  ```bash Get repository info
+  gh api repos/{owner}/{repo}
+  ```
+
+  ```bash List open issues
+  gh api repos/{owner}/{repo}/issues
+  ```
+
+  ```bash Create an issue
+  gh api repos/{owner}/{repo}/issues \
+    -f title='Bug: something is broken' \
+    -f body='Steps to reproduce...' \
+    -f labels[]='bug'
+  ```
+
+  ```bash Post an issue comment
+  gh api repos/{owner}/{repo}/issues/123/comments \
+    -f body='Hi from the CLI'
+  ```
+
+  ```bash Get a file's raw contents
+  gh api -H 'Accept: application/vnd.github.v3.raw+json' \
+    repos/{owner}/{repo}/contents/README.md
+  ```
+
+  ```bash Add a label to a pull request
+  gh api repos/{owner}/{repo}/issues/456/labels \
+    -f labels[]='needs-review'
+  ```
+</CodeGroup>
+
+## Field Syntax: `-f` vs `-F`
+
+<Tabs>
+  <Tab title="-f / --raw-field">
+    Sends the value as a plain string regardless of its content.
+
+    ```bash
+    gh api repos/{owner}/{repo}/issues -f title='My issue' -f body='Description'
+    ```
+  </Tab>
+  <Tab title="-F / --field">
+    Performs type conversion based on the value:
+
+    - `true`, `false`, `null` → JSON boolean / null
+    - Integer strings → JSON number
+    - `{owner}`, `{repo}`, `{branch}` → resolved from the current repository
+    - `@<filename>` → file contents (use `@-` to read from stdin)
+
+    ```bash
+    # Send a boolean
+    gh api repos/{owner}/{repo} -X PATCH -F has_wiki=false
+
+    # Read a file as the value
+    gh api gists -F 'files[myfile.txt][content]=@myfile.txt'
+
+    # Nested array parameters
+    gh api -X PATCH /orgs/{org}/properties/schema \
+      -F 'properties[][property_name]=environment' \
+      -F 'properties[][allowed_values][]=staging' \
+      -F 'properties[][allowed_values][]=production'
+    ```
+  </Tab>
+</Tabs>
+
+Adding any field parameter automatically switches the HTTP method from `GET` to `POST`. To keep `GET` while sending query parameters:
+
+```bash
+gh api -X GET search/issues -f q='repo:cli/cli is:open label:bug'
+```
+
+## GraphQL Queries
+
+Pass `graphql` as the endpoint. For GraphQL requests, all fields other than `query` and `operationName` are treated as GraphQL variables.
+
+```bash
+gh api graphql -F owner='{owner}' -F name='{repo}' -f query='
+  query($name: String!, $owner: String!) {
+    repository(owner: $owner, name: $name) {
+      releases(last: 3) {
+        nodes { tagName }
+      }
+    }
+  }
+'
+```
+
+### GraphQL from a file
+
+Use `--input` to send a pre-built JSON payload:
+
+```bash
+# query.json
+# { "query": "query { viewer { login } }" }
+
+gh api graphql --input query.json
+```
+
+Or pipe from stdin:
+
+```bash
+echo '{"query":"query { viewer { login } }"}' | gh api graphql --input -
+```
+
+## Processing JSON with `--jq`
+
+The `--jq` flag accepts a [jq](https://jqlang.github.io/jq/) expression applied to the raw response JSON before printing.
+
+```bash
+# Print only issue titles
+gh api repos/{owner}/{repo}/issues --jq '.[].title'
+
+# Get the default branch
+gh api repos/{owner}/{repo} --jq '.default_branch'
+
+# Count open pull requests
+gh api repos/{owner}/{repo}/pulls --jq 'length'
+
+# Extract nested fields
+gh api repos/{owner}/{repo}/releases --jq '.[0] | {tag: .tag_name, url: .html_url}'
+```
+
+## Formatting Output with `--template`
+
+The `--template` flag renders the JSON response using a Go template. `gh` provides several helper functions including `pluck`, `join`, and `color`.
+
+```bash
+# Format issues with colored labels
+gh api repos/{owner}/{repo}/issues --template \
+  '{{range .}}{{.title}} ({{.labels | pluck "name" | join ", " | color "yellow"}}){{"\n"}}{{end}}'
+
+# List releases with tag and date
+gh api repos/{owner}/{repo}/releases --template \
+  '{{range .}}{{.tag_name}}{{"\t"}}{{.published_at}}{{"\n"}}{{end}}'
+```
+
+<Info>
+See `gh help formatting` for the full list of template helper functions.
+</Info>
+
+## Pagination with `--paginate`
+
+`--paginate` automatically follows `Link: <...>; rel="next"` headers for REST endpoints and the `pageInfo.endCursor` cursor for GraphQL.
+
+```bash
+# Fetch all issues across all pages
+gh api repos/{owner}/{repo}/issues --paginate
+
+# Combine all pages into a single JSON array
+gh api repos/{owner}/{repo}/issues --paginate --slurp
+
+# Paginate a GraphQL query (must accept $endCursor variable)
+gh api graphql --paginate -f query='
+  query($endCursor: String) {
+    viewer {
+      repositories(first: 100, after: $endCursor) {
+        nodes { nameWithOwner }
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+      }
+    }
+  }
+'
+```
+
+<Warning>
+`--paginate` is only supported for `GET` requests and GraphQL. It cannot be combined with `--input`.
+</Warning>
+
+### Slurping paginated results
+
+`--slurp` wraps all paginated pages (JSON arrays or objects) into a single outer JSON array. It requires `--paginate` and cannot be combined with `--jq` or `--template`.
+
+```bash
+# Calculate what fraction of your repos are forks
+gh api graphql --paginate --slurp -f query='
+  query($endCursor: String) {
+    viewer {
+      repositories(first: 100, after: $endCursor) {
+        nodes { isFork }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+' | jq 'def count(e): reduce e as $_ (0;.+1);
+[.[].data.viewer.repositories.nodes[]] as $r
+| count(select($r[].isFork)) / count($r[])'
+```
+
+## Caching Responses
+
+Use `--cache` to avoid hammering the API during repeated calls in scripts:
+
+```bash
+# Cache for 1 hour
+gh api repos/{owner}/{repo} --cache 1h
+
+# Cache for 30 minutes
+gh api repos/{owner}/{repo}/releases --cache 30m
+```
+
+## Custom Headers
+
+```bash
+# Set the Accept header for a specific media type
+gh api repos/{owner}/{repo}/contents/file.md \
+  -H 'Accept: application/vnd.github.v3.raw+json'
+
+# Opt into a GitHub API preview
+gh api --preview baptiste,nebula repos/{owner}/{repo}
+```
+
+## Sending a Request Body from a File
+
+```bash
+# Use a JSON file as the request body
+gh api repos/{owner}/{repo}/rulesets --input ruleset.json
+
+# Use stdin
+cat ruleset.json | gh api repos/{owner}/{repo}/rulesets --input -
+```
+
+When `--input` is used, any `-f`/`-F` parameters are appended to the endpoint URL as query string parameters.
+
+## Environment Variables
+
+| Variable | Description |
+|---|---|
+| `GH_TOKEN`, `GITHUB_TOKEN` | Authentication token for `github.com` API requests |
+| `GH_ENTERPRISE_TOKEN`, `GITHUB_ENTERPRISE_TOKEN` | Token for GitHub Enterprise API requests |
+| `GH_HOST` | Make the request to a GitHub host other than `github.com` |

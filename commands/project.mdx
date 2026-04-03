@@ -1,0 +1,434 @@
+---
+title: "gh project"
+description: "Manage GitHub Projects (v2) from the command line"
+---
+
+Create, view, and manage GitHub Projects (v2) and their items, fields, and settings.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh project list">
+    List the projects for an owner. Defaults to the current authenticated user.
+
+    ```bash
+    gh project list [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the owner |
+    | `--closed` | bool | `false` | Include closed projects |
+    | `--limit`, `-L` | int | `20` | Maximum number of projects to fetch |
+    | `--web`, `-w` | bool | `false` | Open projects list in the browser |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project list
+    gh project list --owner github --closed
+    ```
+  </Accordion>
+
+  <Accordion title="gh project create">
+    Create a new project for the specified owner.
+
+    ```bash
+    gh project create [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--title` | string | - | Title for the project (**required**) |
+    | `--owner` | string | - | Login of the owner. Use `"@me"` for the current user. |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project create --owner monalisa --title "a new project"
+    ```
+  </Accordion>
+
+  <Accordion title="gh project view">
+    View a project. Displays title, description, visibility, URL, item count, readme, and fields.
+
+    ```bash
+    gh project view [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the owner. Use `"@me"` for the current user. |
+    | `--web`, `-w` | bool | `false` | Open a project in the browser |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project view 1
+    gh project view 1 --owner monalisa --web
+    ```
+  </Accordion>
+
+  <Accordion title="gh project edit">
+    Edit a project's title, description, readme, or visibility.
+
+    ```bash
+    gh project edit [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the owner. Use `"@me"` for the current user. |
+    | `--title` | string | - | New title for the project |
+    | `--description`, `-d` | string | - | New description of the project |
+    | `--readme` | string | - | New readme for the project |
+    | `--visibility` | string | - | Change project visibility: `PUBLIC` or `PRIVATE` |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project edit 1 --owner monalisa --title "New title"
+    ```
+  </Accordion>
+
+  <Accordion title="gh project close">
+    Close a project. Use `--undo` to reopen a closed project.
+
+    ```bash
+    gh project close [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the owner. Use `"@me"` for the current user. |
+    | `--undo` | bool | `false` | Reopen a closed project |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project close 1 --owner monalisa
+    gh project close 1 --owner github --undo
+    ```
+  </Accordion>
+
+  <Accordion title="gh project delete">
+    Delete a project permanently.
+
+    ```bash
+    gh project delete [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the owner. Use `"@me"` for the current user. |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project delete 1 --owner "@me"
+    ```
+  </Accordion>
+
+  <Accordion title="gh project copy">
+    Copy a project from one owner to another.
+
+    ```bash
+    gh project copy [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--source-owner` | string | - | Login of the source owner. Use `"@me"` for the current user. |
+    | `--target-owner` | string | - | Login of the target owner. Use `"@me"` for the current user. |
+    | `--title` | string | - | Title for the new project (**required**) |
+    | `--drafts` | bool | `false` | Include draft issues when copying |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project copy 1 --source-owner monalisa --target-owner github --title "a new project"
+    ```
+  </Accordion>
+
+  <Accordion title="gh project item-add">
+    Add a pull request or an issue to a project by URL.
+
+    ```bash
+    gh project item-add [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the owner. Use `"@me"` for the current user. |
+    | `--url` | string | - | URL of the issue or pull request to add (**required**) |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project item-add 1 --owner monalisa --url https://github.com/monalisa/myproject/issues/23
+    ```
+  </Accordion>
+
+  <Accordion title="gh project item-archive">
+    Archive an item in a project. Use `--undo` to unarchive.
+
+    ```bash
+    gh project item-archive [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the owner. Use `"@me"` for the current user. |
+    | `--id` | string | - | ID of the item to archive (**required**) |
+    | `--undo` | bool | `false` | Unarchive an item |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project item-archive 1 --owner "@me" --id <item-ID>
+    gh project item-archive 1 --owner "@me" --id <item-ID> --undo
+    ```
+  </Accordion>
+
+  <Accordion title="gh project item-create">
+    Create a draft issue item in a project.
+
+    ```bash
+    gh project item-create [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the owner. Use `"@me"` for the current user. |
+    | `--title` | string | - | Title for the draft issue (**required**) |
+    | `--body` | string | - | Body for the draft issue |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project item-create 1 --owner "@me" --title "new item" --body "new item body"
+    ```
+  </Accordion>
+
+  <Accordion title="gh project item-delete">
+    Delete an item from a project by its ID.
+
+    ```bash
+    gh project item-delete [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the owner. Use `"@me"` for the current user. |
+    | `--id` | string | - | ID of the item to delete (**required**) |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project item-delete 1 --owner "@me" --id <item-id>
+    ```
+  </Accordion>
+
+  <Accordion title="gh project item-edit">
+    Edit either a draft issue or a project item. For non-draft issues, the project ID is also required, and only a single field value can be updated per invocation.
+
+    ```bash
+    gh project item-edit [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--id` | string | - | ID of the item to edit (**required**) |
+    | `--title` | string | - | Title of the draft issue item |
+    | `--body` | string | - | Body of the draft issue item |
+    | `--field-id` | string | - | ID of the field to update |
+    | `--project-id` | string | - | ID of the project to which the field belongs |
+    | `--text` | string | - | Text value for the field |
+    | `--number` | float | `0` | Number value for the field |
+    | `--date` | string | - | Date value for the field (YYYY-MM-DD) |
+    | `--single-select-option-id` | string | - | ID of the single select option value to set on the field |
+    | `--iteration-id` | string | - | ID of the iteration value to set on the field |
+    | `--clear` | bool | `false` | Remove field value |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project item-edit --id <item-id> --field-id <field-id> --project-id <project-id> --text "new text"
+    gh project item-edit --id <item-id> --field-id <field-id> --project-id <project-id> --clear
+    ```
+  </Accordion>
+
+  <Accordion title="gh project item-list">
+    List the items in a project. Supports advanced filtering with `--query` on supported GitHub hosts.
+
+    ```bash
+    gh project item-list [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the owner. Use `"@me"` for the current user |
+    | `--limit`, `-L` | int | `20` | Maximum number of items to fetch |
+    | `--query` | string | - | Filter items using the Projects filter syntax, e.g. `"assignee:octocat -status:Done"` |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project item-list 1 --owner "@me"
+    gh project item-list 1 --owner "@me" --query "assignee:monalisa"
+    ```
+  </Accordion>
+
+  <Accordion title="gh project field-create">
+    Create a new field in a project.
+
+    ```bash
+    gh project field-create [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the owner. Use `"@me"` for the current user. |
+    | `--name` | string | - | Name of the new field (**required**) |
+    | `--data-type` | string | - | DataType of the new field: `TEXT`, `SINGLE_SELECT`, `DATE`, or `NUMBER` (**required**) |
+    | `--single-select-options` | strings | - | Options for `SINGLE_SELECT` data type (comma-separated) |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project field-create 1 --owner "@me" --name "new field" --data-type "TEXT"
+    gh project field-create 1 --owner monalisa --name "Status" --data-type "SINGLE_SELECT" --single-select-options "one,two,three"
+    ```
+  </Accordion>
+
+  <Accordion title="gh project field-delete">
+    Delete a field in a project by its ID.
+
+    ```bash
+    gh project field-delete [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--id` | string | - | ID of the field to delete (**required**) |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project field-delete --id <field-id>
+    ```
+  </Accordion>
+
+  <Accordion title="gh project field-list">
+    List the fields in a project.
+
+    ```bash
+    gh project field-list [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the owner. Use `"@me"` for the current user. |
+    | `--limit`, `-L` | int | `20` | Maximum number of fields to fetch |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project field-list 1 --owner "@me"
+    ```
+  </Accordion>
+
+  <Accordion title="gh project link">
+    Link a project to a repository or a team. If neither `--repo` nor `--team` is specified, links to the repository of the current directory.
+
+    ```bash
+    gh project link [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the owner. Use `"@me"` for the current user. |
+    | `--repo`, `-R` | string | - | The repository to be linked to this project |
+    | `--team`, `-T` | string | - | The team to be linked to this project |
+
+    **Example:**
+    ```bash
+    gh project link 1 --owner monalisa --repo my_repo
+    gh project link 1 --owner my_organization --team my_team
+    ```
+  </Accordion>
+
+  <Accordion title="gh project unlink">
+    Unlink a project from a repository or a team. If neither `--repo` nor `--team` is specified, unlinks from the repository of the current directory.
+
+    ```bash
+    gh project unlink [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the owner. Use `"@me"` for the current user. |
+    | `--repo`, `-R` | string | - | The repository to be unlinked from this project |
+    | `--team`, `-T` | string | - | The team to be unlinked from this project |
+
+    **Example:**
+    ```bash
+    gh project unlink 1 --owner monalisa --repo my_repo
+    gh project unlink 1 --owner my_organization --team my_team
+    ```
+  </Accordion>
+
+  <Accordion title="gh project mark-template">
+    Mark a project as a template (organization-owned projects only). Use `--undo` to unmark.
+
+    ```bash
+    gh project mark-template [<number>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--owner` | string | - | Login of the org owner. |
+    | `--undo` | bool | `false` | Unmark the project as a template. |
+    | `--format` | string | - | Output format: `json` |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh project mark-template 1 --owner "github"
+    gh project mark-template 1 --owner "github" --undo
+    ```
+  </Accordion>
+</AccordionGroup>

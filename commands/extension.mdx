@@ -1,0 +1,259 @@
+---
+title: "gh extension"
+description: "Manage gh extensions from the command line"
+---
+
+GitHub CLI extensions are repositories that provide additional `gh` commands. Extension repository names must start with `gh-` and contain an executable of the same name.
+
+When you run `gh <extname>`, all arguments are forwarded to the `gh-<extname>` executable. Extensions cannot override built-in `gh` commands; use `gh extension exec <extname>` when there is a name conflict.
+
+Aliases: `extensions`, `ext`
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh extension install">
+    Install a GitHub CLI extension from a GitHub repository or a local repository.
+
+    For GitHub repositories, the argument can be in `OWNER/REPO` format or a full URL (useful for non-`github.com` hosts).
+
+    The CLI first checks for release artifacts (binary extension). If none exist, it clones the repository as a script extension.
+
+    Use `.` as the repository argument to install from the current working directory (local development). Local extensions are managed via a symbolic link to an executable with the same name as the repository root.
+
+    ```bash
+    gh extension install <repository> [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--force` | bool | `false` | Force upgrade extension, or ignore if latest already installed |
+    | `--pin` | string | - | Pin extension to a release tag or commit ref |
+
+    **Examples:**
+
+    ```bash
+    # Install an extension from GitHub
+    gh extension install owner/gh-extension
+
+    # Install from a full URL (e.g. GHES)
+    gh extension install https://my.ghes.com/owner/gh-extension
+
+    # Install a pinned version
+    gh extension install owner/gh-extension --pin v1.2.0
+
+    # Install from the current local directory
+    gh extension install .
+    ```
+  </Accordion>
+
+  <Accordion title="gh extension upgrade">
+    Upgrade one or all installed extensions.
+
+    ```bash
+    gh extension upgrade {<name> | --all} [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--all` | bool | `false` | Upgrade all installed extensions |
+    | `--force` | bool | `false` | Force upgrade even if already at the latest version |
+    | `--dry-run` | bool | `false` | Only display what would be upgraded, without making changes |
+
+    **Examples:**
+
+    ```bash
+    # Upgrade a specific extension
+    gh extension upgrade my-extension
+
+    # Upgrade all installed extensions
+    gh extension upgrade --all
+
+    # Preview what would be upgraded
+    gh extension upgrade --all --dry-run
+    ```
+  </Accordion>
+
+  <Accordion title="gh extension remove">
+    Remove an installed extension.
+
+    ```bash
+    gh extension remove <name>
+    ```
+
+    No flags. The `<name>` argument is the short name of the extension (without the `gh-` prefix or the owner).
+
+    **Examples:**
+
+    ```bash
+    gh extension remove my-extension
+    ```
+  </Accordion>
+
+  <Accordion title="gh extension list">
+    List all installed extension commands. Displays the extension name, source repository, and current version.
+
+    Alias: `ls`
+
+    ```bash
+    gh extension list
+    ```
+
+    No flags.
+
+    **Examples:**
+
+    ```bash
+    gh extension list
+    gh ext ls
+    ```
+  </Accordion>
+
+  <Accordion title="gh extension browse">
+    Open a fully interactive terminal UI for browsing, adding, and removing extensions. Requires a terminal width greater than 100 columns for best results.
+
+    Press `?` inside the UI to view help. Press `q` to quit.
+
+    Use `--single-column` for improved accessibility with screen readers or high zoom.
+
+    ```bash
+    gh extension browse [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--debug` | - | bool | `false` | Log debug output to `/tmp/extBrowse-*` |
+    | `--single-column` | `-s` | bool | `false` | Render the TUI with only one column of text |
+
+    **Examples:**
+
+    ```bash
+    gh extension browse
+    gh extension browse --single-column
+    ```
+  </Accordion>
+
+  <Accordion title="gh extension create">
+    Create a new extension scaffold. When called without arguments in a TTY, prompts for the extension name and type interactively.
+
+    Extension names can be provided with or without the `gh-` prefix — the prefix is added automatically if missing.
+
+    Three template types are available:
+    - **Script** (default): a Bash, Ruby, Python, or other script-based extension
+    - **Go** (`--precompiled=go`): a Go-based precompiled extension with a generated module and GitHub Actions build workflow
+    - **Other** (`--precompiled=other`): a precompiled extension in any language (C++, Rust, etc.) with a `script/build.sh` scaffold
+
+    ```bash
+    gh extension create [<name>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--precompiled` | string | - | Create a precompiled extension. Valid values: `go`, `other` |
+
+    **Examples:**
+
+    ```bash
+    # Use interactively
+    gh extension create
+
+    # Create a script-based extension named gh-foobar
+    gh extension create foobar
+
+    # Create a Go extension
+    gh extension create --precompiled=go foobar
+
+    # Create a non-Go precompiled extension
+    gh extension create --precompiled=other foobar
+    ```
+  </Accordion>
+
+  <Accordion title="gh extension exec">
+    Execute an installed extension by its short name. Use this subcommand when the extension name conflicts with a built-in `gh` command.
+
+    All arguments after `<name>` are forwarded to the extension executable.
+
+    ```bash
+    gh extension exec <name> [args]
+    ```
+
+    No flags (flag parsing is disabled — all arguments pass through to the extension).
+
+    **Examples:**
+
+    ```bash
+    # Execute a label extension instead of the core gh label command
+    gh extension exec label
+
+    # Pass arguments to the extension
+    gh extension exec my-ext --some-flag value
+    ```
+  </Accordion>
+
+  <Accordion title="gh extension search">
+    Search for extensions available to install. With no arguments, returns the first 30 extensions sorted by star count.
+
+    ```bash
+    gh extension search [<query>] [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--limit` | `-L` | int | `30` | Maximum number of extensions to fetch |
+    | `--order` | - | string | `desc` | Order of results: `asc` or `desc` (only applies with `--sort`) |
+    | `--sort` | - | string | `best-match` | Sort by: `forks`, `help-wanted-issues`, `stars`, or `updated` |
+    | `--owner` | - | strings | - | Filter by owner (organization or user) |
+    | `--license` | - | strings | - | Filter by license type (e.g. `MIT`) |
+    | `--web` | `-w` | bool | `false` | Open the search query in the web browser |
+    | `--json` | - | strings | - | Output JSON with specified fields |
+    | `--jq` | - | string | - | Filter JSON output using a jq expression |
+    | `--template` | - | string | - | Format JSON output using a Go template |
+
+    **Examples:**
+
+    ```bash
+    # List the first 30 extensions sorted by star count
+    gh ext search
+
+    # Search for extensions matching a term
+    gh ext search branch
+
+    # List extensions owned by the "github" organization
+    gh ext search --owner github
+
+    # Sort by recently updated, ascending
+    gh ext search --sort updated --order asc
+
+    # Filter by license
+    gh ext search --license MIT
+
+    # Open results in the browser
+    gh ext search -w
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Extension Naming Convention
+
+Extension repositories must follow the `gh-<name>` naming pattern. For example:
+
+- Repository: `owner/gh-my-tool`
+- Invocation: `gh my-tool`
+- Exec fallback: `gh extension exec my-tool`
+
+## Creating an Extension
+
+```bash
+# 1. Scaffold the extension
+gh extension create my-tool
+
+# 2. Install it locally for development
+cd gh-my-tool
+gh extension install .
+
+# 3. Run the extension
+gh my-tool
+
+# 4. Share it
+gh repo create
+```

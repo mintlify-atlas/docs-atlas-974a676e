@@ -1,97 +1,100 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "GitHub CLI"
+description: "GitHub on the command line. Bring pull requests, issues, releases, and more to your terminal."
 ---
 
-## Setting up
+GitHub CLI (`gh`) is GitHub's official command-line tool. It lets you work with pull requests, issues, repositories, releases, GitHub Actions, and more — all without leaving your terminal.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install gh on macOS, Linux, or Windows in minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Authenticate and run your first commands
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Pull Requests" icon="code-pull-request" href="/guides/pull-requests">
+    Create, review, and merge pull requests from the CLI
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Command Reference" icon="terminal" href="/commands/repo">
+    Full reference for every gh command and flag
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What you can do with gh
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="Repositories & Issues" icon="code-branch" href="/guides/repositories">
+    Create repos, file issues, manage labels and milestones
+  </Card>
+  <Card title="GitHub Actions" icon="play" href="/guides/workflows">
+    Trigger workflows, monitor runs, and manage secrets
+  </Card>
+  <Card title="Codespaces" icon="cloud" href="/guides/codespaces">
+    Create and connect to cloud development environments
+  </Card>
+  <Card title="Extensions" icon="puzzle-piece" href="/guides/extensions">
+    Install community extensions or build your own
+  </Card>
+  <Card title="API Access" icon="brackets-curly" href="/guides/api-access">
+    Make authenticated REST and GraphQL API calls
+  </Card>
+  <Card title="Attestation" icon="shield-check" href="/guides/attestation">
+    Verify artifact provenance for supply chain security
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Get started in 3 steps
 
-## Need inspiration?
+<Steps>
+  <Step title="Install gh">
+    Install the GitHub CLI for your operating system.
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+    <CodeGroup>
+    ```bash macOS
+    brew install gh
+    ```
+
+    ```bash Linux (Debian/Ubuntu)
+    sudo apt install gh
+    ```
+
+    ```bash Windows
+    winget install --id GitHub.cli
+    ```
+    </CodeGroup>
+  </Step>
+  <Step title="Authenticate">
+    Log in to your GitHub account:
+
+    ```bash
+    gh auth login
+    ```
+
+    Follow the interactive prompts to complete browser-based authentication.
+  </Step>
+  <Step title="Run your first command">
+    Check the status of your pull requests and issues:
+
+    ```bash
+    gh status
+    ```
+
+    Or clone a repository:
+
+    ```bash
+    gh repo clone owner/repo
+    ```
+  </Step>
+</Steps>
+
+## Supported platforms
+
+GitHub CLI works on **macOS**, **Linux**, and **Windows**, and supports:
+
+- **GitHub.com** — all features available
+- **GitHub Enterprise Cloud** — full support
+- **GitHub Enterprise Server 2.20+** — supported with feature detection for older versions
+
+<Tip>
+  Shell completion is available for Bash, Zsh, Fish, and PowerShell. Run `gh completion --help` to set it up.
+</Tip>

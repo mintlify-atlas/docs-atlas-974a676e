@@ -1,0 +1,275 @@
+---
+title: "Workflow Management"
+description: "List, view, enable, disable, and trigger GitHub Actions workflows using the gh CLI."
+---
+
+Use `gh workflow` to manage GitHub Actions workflow files in your repository. You can list workflows, inspect their definitions and recent runs, enable or disable them, and trigger manual dispatches directly from your terminal.
+
+## Subcommands
+
+| Subcommand | Description |
+|---|---|
+| `gh workflow list` | List workflow files, hiding disabled workflows by default |
+| `gh workflow view` | View the summary and recent runs of a workflow |
+| `gh workflow enable` | Enable a disabled workflow |
+| `gh workflow disable` | Disable an active workflow |
+| `gh workflow run` | Trigger a `workflow_dispatch` event to run a workflow |
+
+---
+
+## `gh workflow list`
+
+List workflow files in your repository. Disabled workflows are hidden unless you pass `--all`.
+
+```bash
+gh workflow list
+```
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--all` | `-a` | Include disabled workflows |
+| `--limit` | `-L` | Maximum number of workflows to fetch (default: 50) |
+| `--json` | | Output JSON with fields: `id`, `name`, `path`, `state` |
+| `--jq` | | Filter JSON output using a jq expression |
+| `--template` | | Format JSON output using a Go template |
+
+### Examples
+
+```bash
+# List active workflows
+gh workflow list
+
+# Include disabled workflows
+gh workflow list --all
+
+# Output as JSON
+gh workflow list --json id,name,state
+
+# Target a different repository
+gh workflow list --repo owner/repo
+```
+
+---
+
+## `gh workflow view`
+
+View a summary of a workflow, including its ID, recent run history, and file path. You can also open the workflow definition as YAML or view it in the browser.
+
+```bash
+gh workflow view [<workflow-id> | <workflow-name> | <filename>]
+```
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--yaml` | `-y` | View the workflow YAML file |
+| `--ref` | `-r` | Branch or tag containing the workflow file version to view (requires `--yaml`) |
+| `--web` | `-w` | Open the workflow in the browser |
+
+### Examples
+
+```bash
+# Interactively select a workflow to view
+gh workflow view
+
+# View a specific workflow by name or filename
+gh workflow view ci.yml
+
+# View the YAML definition of a workflow
+gh workflow view ci.yml --yaml
+
+# View the YAML at a specific branch
+gh workflow view ci.yml --yaml --ref my-branch
+
+# Open the workflow in the browser
+gh workflow view ci.yml --web
+```
+
+---
+
+## `gh workflow enable`
+
+Enable a workflow that has been disabled manually or due to inactivity. This allows it to run and appear in workflow listings.
+
+```bash
+gh workflow enable [<workflow-id> | <workflow-name>]
+```
+
+If you do not provide an argument in an interactive terminal, you are prompted to select from the list of disabled workflows.
+
+### Examples
+
+```bash
+# Interactively select a disabled workflow to enable
+gh workflow enable
+
+# Enable by workflow filename
+gh workflow enable ci.yml
+
+# Enable by workflow ID
+gh workflow enable 12345
+```
+
+---
+
+## `gh workflow disable`
+
+Disable an active workflow, preventing it from running and hiding it from default workflow listings.
+
+```bash
+gh workflow disable [<workflow-id> | <workflow-name>]
+```
+
+If you do not provide an argument in an interactive terminal, you are prompted to select from the list of active workflows.
+
+### Examples
+
+```bash
+# Interactively select an active workflow to disable
+gh workflow disable
+
+# Disable by workflow filename
+gh workflow disable ci.yml
+
+# Disable by workflow ID
+gh workflow disable 12345
+```
+
+---
+
+## `gh workflow run`
+
+Create a `workflow_dispatch` event to manually trigger a workflow. The workflow file must have an `on.workflow_dispatch` trigger defined.
+
+```bash
+gh workflow run [<workflow-id> | <workflow-name>]
+```
+
+<Note>
+  The workflow file must define an `on: workflow_dispatch` trigger. Workflows without this trigger cannot be run manually with this command.
+</Note>
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--ref` | `-r` | Branch or tag name which contains the version of the workflow file to run |
+| `--field` | `-F` | Add a workflow input in `key=value` format; respects `@` file-read syntax |
+| `--raw-field` | `-f` | Add a workflow input in `key=value` format as a plain string |
+| `--json` | | Read workflow inputs as JSON from standard input |
+
+### Input methods
+
+<Tabs>
+  <Tab title="Interactive prompt">
+    When you run the command without `-f`, `-F`, or `--json`, `gh` reads the workflow YAML to discover declared inputs and prompts you for each one.
+
+    ```bash
+    gh workflow run triage.yml
+    ```
+  </Tab>
+  <Tab title="-f / --raw-field">
+    Pass inputs as plain `key=value` pairs. The value is always treated as a literal string.
+
+    ```bash
+    gh workflow run triage.yml -f name=scully -f greeting=hello
+    ```
+  </Tab>
+  <Tab title="-F / --field">
+    Pass inputs in `key=value` format. Values starting with `@` are read from a file.
+
+    ```bash
+    # Read a value from a file
+    gh workflow run triage.yml -F config=@config.json
+    ```
+  </Tab>
+  <Tab title="JSON via stdin">
+    Pipe a JSON object to standard input and pass `--json` to supply all inputs at once.
+
+    ```bash
+    echo '{"name":"scully","greeting":"hello"}' | gh workflow run triage.yml --json
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+  You must specify a workflow argument when using `-f`, `-F`, or `--json`. These flags cannot be used together — choose either field flags or JSON input.
+</Warning>
+
+### Examples
+
+```bash
+# Run at the repository default branch
+gh workflow run triage.yml
+
+# Run the workflow at a specific branch
+gh workflow run triage.yml --ref my-branch
+
+# Pass multiple inputs as raw fields
+gh workflow run triage.yml -f name=scully -f greeting=hello
+
+# Read a field value from a file using --field
+gh workflow run deploy.yml -F config=@deploy-config.json
+
+# Supply inputs as JSON from stdin
+echo '{"name":"scully","greeting":"hello"}' | gh workflow run triage.yml --json
+```
+
+---
+
+## Typical workflow: list → trigger → watch
+
+The following steps show a common pattern: discover available workflows, trigger one manually, then monitor the resulting run.
+
+<Steps>
+  <Step title="List available workflows">
+    Confirm that the workflow you want to trigger is active.
+
+    ```bash
+    gh workflow list
+    ```
+
+    Example output:
+
+    ```
+    NAME      STATE   ID
+    CI        active  12345678
+    Triage    active  23456789
+    Release   active  34567890
+    ```
+  </Step>
+  <Step title="Trigger a workflow dispatch">
+    Run the workflow on a specific branch, passing any required inputs.
+
+    ```bash
+    gh workflow run triage.yml --ref main -f environment=staging
+    ```
+
+    `gh` prints the URL of the triggered run when the API returns it.
+  </Step>
+  <Step title="Watch the run">
+    Use the run ID printed in the previous step (or look it up with `gh run list`) to watch the run in real time.
+
+    ```bash
+    # Find the run ID for the workflow you just triggered
+    gh run list --workflow triage.yml --limit 1
+
+    # Watch the run until it completes
+    gh run watch <run-id>
+    ```
+  </Step>
+  <Step title="View run results">
+    Once the run finishes, inspect its outcome.
+
+    ```bash
+    gh run view <run-id>
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  Use `--repo owner/repo` with any `gh workflow` command to target a repository other than the one inferred from your current directory.
+</Tip>

@@ -1,0 +1,215 @@
+---
+title: Aliases
+description: Create, list, and delete gh command aliases to shorten long commands or define custom shell expressions.
+---
+
+Aliases let you define shorthand names for frequently used `gh` commands. When you invoke an alias, gh expands it to the full command before running it. Aliases are stored in your gh configuration file under the `aliases` key.
+
+## Subcommands
+
+| Subcommand | Description |
+|---|---|
+| `gh alias set <alias> <expansion>` | Create a shortcut for a gh command |
+| `gh alias list` | List all configured aliases |
+| `gh alias delete <alias>` | Delete one or all aliases |
+
+---
+
+## gh alias set
+
+Create a new alias that expands to a full gh command or a shell expression.
+
+```bash
+gh alias set <alias> <expansion> [flags]
+```
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--shell` | `-s` | Declare the alias as a shell expression, passed through `sh` |
+| `--clobber` | | Overwrite an existing alias with the same name |
+
+### Simple command aliases
+
+Map a short name to a longer gh command:
+
+```bash
+# Create an alias 'pv' that expands to 'pr view'
+gh alias set pv 'pr view'
+gh pv -w 123
+# expands to: gh pr view -w 123
+
+# Create an alias for a filtered issue list
+gh alias set bugs 'issue list --label=bugs'
+gh bugs
+
+# Create an alias for issues assigned to you
+gh alias set homework 'issue list --assignee @me'
+gh homework
+```
+
+### Multi-word aliases
+
+You can include spaces in the alias name to extend existing subcommand groups:
+
+```bash
+gh alias set 'issue mine' 'issue list --mention @me'
+gh issue mine
+```
+
+### Aliases with positional parameters
+
+Use `$1`, `$2`, etc. as positional placeholders in the expansion. Extra arguments passed after the alias name are substituted in order:
+
+```bash
+gh alias set epicsBy 'issue list --author="$1" --label="epic"'
+gh epicsBy vilmibm
+# expands to: gh issue list --author="vilmibm" --label="epic"
+```
+
+If the expansion contains no positional placeholders, extra arguments are appended to the end of the expanded command.
+
+### Reading the expansion from stdin
+
+Pass `-` as the expansion to read it from standard input. This avoids quoting issues for complex expansions:
+
+```bash
+gh alias set myalias -
+# then type or pipe the expansion and press Ctrl+D
+```
+
+---
+
+## Shell aliases
+
+Prefix the expansion with `!` or use `--shell` to create a shell alias. Shell aliases are evaluated by `sh` and support piping, redirection, and other shell features.
+
+```bash
+# Using --shell flag
+gh alias set --shell igrep 'gh issue list --label="$1" | grep "$2"'
+gh igrep epic foo
+# runs: gh issue list --label="epic" | grep "foo"
+
+# Using ! prefix directly
+gh alias set igrep '!gh issue list --label="$1" | grep "$2"'
+```
+
+<Note>
+  On Windows with Command Prompt, use double quotes for arguments: `gh alias set pv "pr view"`.
+</Note>
+
+---
+
+## gh alias list
+
+Print all configured aliases.
+
+```bash
+gh alias list
+```
+
+**Aliases:** `gh alias ls`
+
+Sample output:
+
+```yaml
+bugs: issue list --label=bugs
+co: pr checkout
+homework: issue list --assignee @me
+igrep: '!gh issue list --label="$1" | grep "$2"'
+pv: pr view
+```
+
+---
+
+## gh alias delete
+
+Delete one or all configured aliases.
+
+```bash
+gh alias delete {<alias> | --all}
+```
+
+### Flags
+
+| Flag | Description |
+|---|---|
+| `--all` | Delete all aliases |
+
+```bash
+# Delete a specific alias
+gh alias delete pv
+
+# Delete all aliases
+gh alias delete --all
+```
+
+---
+
+## Real-world examples
+
+<AccordionGroup>
+  <Accordion title="Open a PR in the browser by number">
+    ```bash
+    gh alias set pv 'pr view --web'
+    gh pv 123
+    # opens: https://github.com/owner/repo/pull/123
+    ```
+  </Accordion>
+
+  <Accordion title="List your open PRs">
+    ```bash
+    gh alias set mypr 'pr list --author @me'
+    gh mypr
+    ```
+  </Accordion>
+
+  <Accordion title="Checkout a PR by number">
+    ```bash
+    gh alias set co 'pr checkout'
+    gh co 456
+    ```
+  </Accordion>
+
+  <Accordion title="Search issues with a label and grep">
+    ```bash
+    gh alias set --shell lgrep 'gh issue list --label="$1" | grep "$2"'
+    gh lgrep bug crash
+    # runs: gh issue list --label="bug" | grep "crash"
+    ```
+  </Accordion>
+
+  <Accordion title="Clone a repo and cd into it">
+    ```bash
+    gh alias set --shell clonecd 'gh repo clone "$1" && cd "$1"'
+    gh clonecd cli/cli
+    ```
+  </Accordion>
+
+  <Accordion title="Create a draft PR">
+    ```bash
+    gh alias set prd 'pr create --draft'
+    gh prd
+    ```
+  </Accordion>
+
+  <Accordion title="List open issues by author">
+    ```bash
+    gh alias set epicsBy 'issue list --author="$1" --label="epic"'
+    gh epicsBy monalisa
+    # expands to: gh issue list --author="monalisa" --label="epic"
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Alias storage
+
+Aliases are stored in the `aliases` section of your gh configuration file, which is typically located at `~/.config/gh/config.yml`. You can inspect or edit this file directly. The default configuration includes one built-in alias:
+
+```yaml
+aliases:
+  co: pr checkout
+```

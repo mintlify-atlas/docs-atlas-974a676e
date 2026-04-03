@@ -1,0 +1,265 @@
+---
+title: Artifact Attestation
+description: Verify the integrity and provenance of artifacts using cryptographically signed attestations for supply chain security.
+---
+
+Artifact attestation lets you create and verify cryptographically signed claims about how a software artifact was built. This enables supply chain security by proving:
+
+- **Provenance** — which repository and workflow produced the artifact
+- **Integrity** — the artifact has not been tampered with since it was built
+
+Attestations follow the [SLSA provenance](https://slsa.dev/) standard and are signed using [Sigstore](https://sigstore.dev/), which provides keyless signing backed by a transparency log.
+
+## Subcommands
+
+| Subcommand | Description |
+|---|---|
+| `verify` | Verify an artifact's integrity using its attestations |
+| `download` | Download an artifact's attestations for offline use |
+| `inspect` | Inspect a Sigstore bundle on disk |
+
+## How Attestation Works
+
+When a GitHub Actions workflow builds an artifact and generates an attestation using `actions/attest-build-provenance`, it:
+
+1. Computes a digest of the artifact
+2. Creates an in-toto statement linking that digest to provenance metadata
+3. Signs the statement with a short-lived certificate issued by GitHub's OIDC provider
+4. Records the signature in Rekor (Sigstore's transparency log)
+
+When you run `gh attestation verify`, the CLI:
+
+1. Computes the artifact's digest locally
+2. Fetches the attestation bundle from the GitHub API (or from disk/OCI registry)
+3. Validates the certificate chain against GitHub's trusted root
+4. Checks the transparency log entry
+5. Confirms the attestation's identity matches the `--owner` or `--repo` you specified
+
+## Verifying an Artifact
+
+At minimum, you must provide the artifact and either `--owner` or `--repo`.
+
+<Tabs>
+  <Tab title="By repository">
+    ```bash
+    gh attestation verify example.bin --repo github/example
+    ```
+  </Tab>
+  <Tab title="By organization">
+    ```bash
+    gh attestation verify example.bin --owner github
+    ```
+  </Tab>
+  <Tab title="OCI image">
+    You must be authenticated with the container registry before running this command.
+
+    ```bash
+    gh attestation verify oci://ghcr.io/owner/image:latest --owner github
+    ```
+  </Tab>
+  <Tab title="With JSON output">
+    Output a JSON array of all verified attestations for use with a policy engine:
+
+    ```bash
+    gh attestation verify example.bin --owner github --format json
+    ```
+  </Tab>
+</Tabs>
+
+### Verifying a Downloaded Release Binary
+
+<Steps>
+  <Step title="Download the artifact">
+    ```bash
+    gh release download v1.2.3 --repo owner/repo --pattern 'myapp-linux-amd64'
+    ```
+  </Step>
+  <Step title="Verify the artifact">
+    ```bash
+    gh attestation verify myapp-linux-amd64 --repo owner/repo
+    ```
+
+    On success you will see:
+    ```
+    ✓ Verification succeeded!
+    ```
+  </Step>
+  <Step title="Verify with a stricter identity check">
+    Also enforce which specific workflow signed the attestation using `--signer-workflow`:
+
+    ```bash
+    gh attestation verify myapp-linux-amd64 \
+      --repo owner/repo \
+      --signer-workflow owner/repo/.github/workflows/release.yml
+    ```
+  </Step>
+</Steps>
+
+### `gh attestation verify` flags
+
+**Required (mutually exclusive):**
+
+| Flag | Short | Description |
+|---|---|---|
+| `--owner` | `-o` | GitHub organization to scope attestation lookup by |
+| `--repo` | `-R` | Repository name in the format `<owner>/<repo>` |
+
+**Optional:**
+
+| Flag | Short | Description |
+|---|---|---|
+| `--bundle` | `-b` | Path to a bundle on disk (JSON or JSONL file) for offline verification |
+| `--bundle-from-oci` | | When verifying an OCI image, fetch the attestation bundle from the OCI registry instead of from GitHub |
+| `--digest-alg` | `-d` | Algorithm to compute the artifact digest: `sha256` (default) or `sha512` |
+| `--limit` | `-L` | Maximum number of attestations to fetch |
+| `--predicate-type` | | Enforce that the attestation's predicate type matches this value (default: SLSA Provenance v1) |
+| `--signer-repo` | | Enforce that the signing workflow's repository matches `<owner>/<repo>` |
+| `--signer-workflow` | | Enforce that the signing workflow matches `[host/]<owner>/<repo>/<path>/<to>/<workflow>` |
+| `--cert-identity` | | Enforce that the certificate's SubjectAlternativeName matches this value exactly |
+| `--cert-identity-regex` | `-i` | Enforce that the certificate's SubjectAlternativeName matches this regex |
+| `--cert-oidc-issuer` | | Enforce that the OIDC token issuer matches this value |
+| `--signer-digest` | | Enforce that the digest associated with the signer workflow matches this value |
+| `--source-ref` | | Enforce that the git ref of the source repository matches this value |
+| `--source-digest` | | Enforce that the digest of the source repository matches this value |
+| `--deny-self-hosted-runners` | | Fail verification for attestations generated on self-hosted runners |
+| `--no-public-good` | | Do not verify attestations signed with Sigstore's public good instance |
+| `--custom-trusted-root` | | Path to a `trusted_root.jsonl` file for offline verification |
+| `--hostname` | | GitHub host to use (default: `github.com`) |
+| `--format` | | Output format: `json` |
+
+<Note>
+`--signer-repo`, `--signer-workflow`, `--cert-identity`, and `--cert-identity-regex` are mutually exclusive.
+</Note>
+
+### Understanding the Actor Identity
+
+The verification policy is built from the flags you provide. The more precisely you specify the identity, the stronger your security guarantee.
+
+| What you provide | What is enforced |
+|---|---|
+| `--owner github` | Artifact is linked to any repo in the `github` org |
+| `--repo github/example` | Artifact is linked specifically to `github/example` |
+| `--repo` + `--signer-workflow` | Artifact was signed by a specific workflow in a specific repo |
+| `--repo` + `--cert-identity` | Certificate SAN matches exactly |
+
+<Warning>
+If your attestation was generated using a reusable workflow, that reusable workflow is the signer. You must use `--signer-workflow` or `--signer-repo` to validate it, not `--cert-identity`.
+</Warning>
+
+### Offline Verification with a Bundle
+
+Download the bundle first, then verify without network access:
+
+```bash
+# Download the bundle
+gh attestation download example.bin --repo github/example
+
+# Verify using the downloaded bundle
+gh attestation verify example.bin \
+  --repo github/example \
+  --bundle sha256:abc123def456.jsonl \
+  --custom-trusted-root trusted_root.jsonl
+```
+
+## Downloading Attestations
+
+Download attestation bundles associated with an artifact for offline storage or auditing.
+
+```bash
+# Download for a local file (by organization)
+gh attestation download example.bin --owner github
+
+# Download for a local file (by repository)
+gh attestation download example.bin --repo github/example
+
+# Download for an OCI image
+gh attestation download oci://example.com/foo/bar:latest --owner github
+```
+
+The bundle is written to a JSONL file in the current directory named after the artifact's digest, for example `sha256:1234abcd.jsonl`.
+
+<Note>
+On Windows, colons are not valid in file names. The file will be named with a dash separator instead: `sha256-1234abcd.jsonl`.
+</Note>
+
+### `gh attestation download` flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--owner` | `-o` | GitHub organization to scope attestation lookup by |
+| `--repo` | `-R` | Repository name in the format `<owner>/<repo>` |
+| `--predicate-type` | | Filter attestations by predicate type |
+| `--digest-alg` | `-d` | Algorithm to compute the artifact digest: `sha256` (default) or `sha512` |
+| `--limit` | `-L` | Maximum number of attestations to fetch |
+| `--hostname` | | GitHub host to use |
+
+`--owner` and `--repo` are mutually exclusive; one of them is required.
+
+## Inspecting a Bundle
+
+The `inspect` subcommand examines a Sigstore bundle file on disk. It does not verify the bundle — it reads and displays its contents.
+
+```bash
+# Inspect in table format
+gh attestation inspect path/to/bundle.jsonl
+
+# Inspect with full JSON output
+gh attestation inspect path/to/bundle.jsonl --format=json
+```
+
+For each bundle in the file, `inspect` shows:
+
+| Field | Description |
+|---|---|
+| `Authentic` | Whether the bundle's signatures match trusted materials |
+| `Source Repo` | The repository that produced the artifact |
+| `PredicateType` | The attestation predicate type (e.g. SLSA Provenance) |
+| `SubjectAlternativeName` | The signing identity from the certificate |
+| `RunInvocationURI` | The GitHub Actions run that produced the attestation |
+| `CertificateNotBefore` | The certificate validity start time |
+
+The JSON output includes transparency log entries, signed timestamps, and the full in-toto statement.
+
+<Info>
+The `inspect` subcommand checks "authenticity" — whether the bundle has trusted materials to verify its certificate and log entries — but it does not enforce any policy. Use `gh attestation verify` to enforce identity and predicate policies.
+</Info>
+
+## Supply Chain Security Context
+
+Attestations help you answer: *"Did this binary come from the CI/CD pipeline I trust?"*
+
+Without attestation, a binary downloaded from a GitHub release page could have been:
+
+- Built on an attacker's machine and uploaded
+- Replaced after the legitimate build uploaded it
+
+With attestation:
+
+1. The CI pipeline signs the artifact immediately after building it
+2. The signature is recorded in an immutable transparency log
+3. You verify the signature before running the binary
+
+This makes it possible to cryptographically confirm that `v1.2.3` of a tool was built by the official release workflow of `owner/repo`, not by anyone else.
+
+### Using JSON Output for Policy Enforcement
+
+When you pass `--format json` to `gh attestation verify`, the command outputs a JSON array where each entry contains:
+
+- `attestation` — the raw bundle
+- `verificationResult` — parsed results including:
+  - `signature.certificate` — the X.509 certificate (populated from GitHub's OIDC token, not forgeable by the workflow)
+  - `verifiedTimestamps` — timestamps from the transparency log or timestamp authority (not forgeable)
+  - `statement` — the in-toto statement (including `predicateType` and `predicate`)
+
+<Warning>
+The `statement.predicate` field can contain values controlled by the workflow that produced the attestation. An attacker who gains access to the workflow's execution context could manipulate predicate contents. For strong policy enforcement, rely on `signature.certificate` and `verifiedTimestamps`, which originate from GitHub's OIDC system and the transparency log respectively.
+</Warning>
+
+Pipe the JSON output into your policy engine of choice:
+
+```bash
+gh attestation verify example.bin \
+  --repo owner/repo \
+  --format json \
+  | my-policy-engine evaluate
+```

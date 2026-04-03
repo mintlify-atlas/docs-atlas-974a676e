@@ -1,0 +1,124 @@
+---
+title: "gh workflow"
+description: "Manage GitHub Actions workflows from the command line"
+---
+
+View, run, enable, and disable GitHub Actions workflow files in a repository.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh workflow list">
+    List workflow files, hiding disabled workflows by default.
+
+    ```bash
+    gh workflow list [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--limit` | `-L` | int | `50` | Maximum number of workflows to fetch |
+    | `--all` | `-a` | bool | `false` | Include disabled workflows |
+    | `--json` | | string | - | Output JSON with specified fields (id, name, path, state) |
+    | `--jq` | `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template` | `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh workflow list --all --limit 100
+    ```
+  </Accordion>
+
+  <Accordion title="gh workflow view">
+    View the summary of a workflow, including recent runs. Use `--yaml` to display the raw workflow file content.
+
+    ```bash
+    gh workflow view [<workflow-id> | <workflow-name> | <filename>] [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--web` | `-w` | bool | `false` | Open workflow in the browser |
+    | `--yaml` | `-y` | bool | `false` | View the workflow yaml file |
+    | `--ref` | `-r` | string | - | The branch or tag name which contains the version of the workflow file you'd like to view (requires `--yaml`) |
+
+    **Example:**
+    ```bash
+    # Interactively select a workflow to view
+    gh workflow view
+
+    # View a specific workflow
+    gh workflow view 0451
+
+    # View the YAML source at a specific ref
+    gh workflow view triage.yml --yaml --ref my-branch
+    ```
+  </Accordion>
+
+  <Accordion title="gh workflow run">
+    Create a `workflow_dispatch` event for a given workflow, triggering a run. The workflow file must support an `on.workflow_dispatch` trigger.
+
+    Inputs can be provided interactively, via `-f`/`-F` flags, or as JSON on standard input.
+
+    ```bash
+    gh workflow run [<workflow-id> | <workflow-name>] [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--ref` | `-r` | string | - | Branch or tag name which contains the version of the workflow file you'd like to run |
+    | `--field` | `-F` | stringArray | - | Add a string parameter in `key=value` format, respecting @ syntax (see `gh help api`) |
+    | `--raw-field` | `-f` | stringArray | - | Add a string parameter in `key=value` format (no @ processing) |
+    | `--json` | | bool | `false` | Read workflow inputs as JSON via STDIN |
+
+    **Example:**
+    ```bash
+    # Interactively select a workflow and collect inputs
+    gh workflow run
+
+    # Run triage.yml at the default branch
+    gh workflow run triage.yml
+
+    # Run at a specific ref
+    gh workflow run triage.yml --ref my-branch
+
+    # Pass inputs via flags
+    gh workflow run triage.yml -f name=scully -f greeting=hello
+
+    # Pass inputs as JSON on STDIN
+    echo '{"name":"scully", "greeting":"hello"}' | gh workflow run triage.yml --json
+    ```
+  </Accordion>
+
+  <Accordion title="gh workflow enable">
+    Enable a workflow, allowing it to be run and show up when listing workflows.
+
+    ```bash
+    gh workflow enable [<workflow-id> | <workflow-name>]
+    ```
+
+    This subcommand has no flags beyond the global `-R`/`--repo` override. If no argument is provided and the terminal is interactive, a prompt is shown to select from disabled workflows.
+
+    **Example:**
+    ```bash
+    gh workflow enable triage.yml
+    gh workflow enable 12345
+    ```
+  </Accordion>
+
+  <Accordion title="gh workflow disable">
+    Disable a workflow, preventing it from running or showing up when listing workflows.
+
+    ```bash
+    gh workflow disable [<workflow-id> | <workflow-name>]
+    ```
+
+    This subcommand has no flags beyond the global `-R`/`--repo` override. If no argument is provided and the terminal is interactive, a prompt is shown to select from active workflows.
+
+    **Example:**
+    ```bash
+    gh workflow disable triage.yml
+    gh workflow disable 12345
+    ```
+  </Accordion>
+</AccordionGroup>

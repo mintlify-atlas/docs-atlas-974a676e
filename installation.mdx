@@ -1,0 +1,290 @@
+---
+title: "Installation"
+description: "Install GitHub CLI on macOS, Linux, or Windows using your preferred package manager or a precompiled binary."
+---
+
+<Tabs>
+  <Tab title="macOS">
+    ## Homebrew (recommended)
+
+    [Homebrew](https://brew.sh/) is the recommended installation method on macOS. The `gh` formulae is maintained by the GitHub CLI team.
+
+    ```shell
+    brew install gh
+    ```
+
+    To upgrade:
+
+    ```shell
+    brew upgrade gh
+    ```
+
+    ## Precompiled binaries
+
+    Download a precompiled binary for `amd64` or `arm64` directly from the [GitHub CLI releases page](https://github.com/cli/cli/releases/latest).
+
+    <Note>
+      As of May 2024, macOS `.pkg` installer files are unsigned. Track progress on signing in [cli/cli#9139](https://github.com/cli/cli/issues/9139).
+    </Note>
+  </Tab>
+
+  <Tab title="Linux">
+    ## Debian / Ubuntu / Raspberry Pi (apt)
+
+    The GitHub CLI team hosts official Debian packages at `cli.github.com`.
+
+    **Install:**
+
+    ```bash
+    (type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
+    	&& sudo mkdir -p -m 755 /etc/apt/keyrings \
+    	&& out=$(mktemp) && wget -nv -O$out https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+    	&& cat $out | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
+    	&& sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+    	&& sudo mkdir -p -m 755 /etc/apt/sources.list.d \
+    	&& echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
+    	&& sudo apt update \
+    	&& sudo apt install gh -y
+    ```
+
+    **Upgrade:**
+
+    ```bash
+    sudo apt update
+    sudo apt install gh
+    ```
+
+    ## Fedora / RHEL / CentOS / Amazon Linux (dnf/yum)
+
+    The GitHub CLI team hosts official RPM packages at `cli.github.com`.
+
+    <Tabs>
+      <Tab title="DNF5">
+        **Install:**
+
+        ```bash
+        sudo dnf install dnf5-plugins
+        sudo dnf config-manager addrepo --from-repofile=https://cli.github.com/packages/rpm/gh-cli.repo
+        sudo dnf install gh --repo gh-cli
+        ```
+
+        **Upgrade:**
+
+        ```bash
+        sudo dnf update gh
+        ```
+      </Tab>
+      <Tab title="DNF4">
+        **Install:**
+
+        ```bash
+        sudo dnf install 'dnf-command(config-manager)'
+        sudo dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo
+        sudo dnf install gh --repo gh-cli
+        ```
+
+        **Upgrade:**
+
+        ```bash
+        sudo dnf update gh
+        ```
+      </Tab>
+      <Tab title="Amazon Linux 2 (yum)">
+        **Install:**
+
+        ```bash
+        type -p yum-config-manager >/dev/null || sudo yum install yum-utils
+        sudo yum-config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo
+        sudo yum install gh
+        ```
+
+        **Upgrade:**
+
+        ```bash
+        sudo yum update gh
+        ```
+      </Tab>
+      <Tab title="openSUSE / SUSE (zypper)">
+        **Install:**
+
+        ```bash
+        sudo zypper addrepo https://cli.github.com/packages/rpm/gh-cli.repo
+        sudo zypper ref
+        sudo zypper install gh
+        ```
+
+        **Upgrade:**
+
+        ```bash
+        sudo zypper ref
+        sudo zypper update gh
+        ```
+      </Tab>
+    </Tabs>
+
+    ## Homebrew on Linux
+
+    ```shell
+    brew install gh
+    ```
+
+    To upgrade:
+
+    ```shell
+    brew upgrade gh
+    ```
+
+    ## Precompiled binaries
+
+    Download a precompiled binary for `386`, `amd64`, `arm64`, or `armv6` directly from the [GitHub CLI releases page](https://github.com/cli/cli/releases/latest).
+
+    <Warning>
+      The GitHub CLI team strongly recommends using the official Debian or RPM packages rather than community-distributed packages from the default Ubuntu/Debian apt repositories. The community-distributed `2.45.x` / `2.46.x` versions are broken due to deprecated GitHub APIs.
+    </Warning>
+  </Tab>
+
+  <Tab title="Windows">
+    ## WinGet (recommended)
+
+    [WinGet](https://learn.microsoft.com/en-us/windows/package-manager/winget/) is the recommended installation method on Windows 10, Windows 11, and Windows Server 2025.
+
+    **Install:**
+
+    ```pwsh
+    winget install --id GitHub.cli
+    ```
+
+    **Upgrade:**
+
+    ```pwsh
+    winget upgrade --id GitHub.cli
+    ```
+
+    <Note>
+      The Windows installer modifies your `PATH`. When using Windows Terminal, open a **new window** (not just a new tab) for the change to take effect.
+    </Note>
+
+    ## Precompiled binaries
+
+    Download a precompiled `exe` or `msi` for `386`, `amd64`, or `arm64` directly from the [GitHub CLI releases page](https://github.com/cli/cli/releases/latest).
+  </Tab>
+</Tabs>
+
+## Build from source
+
+<Steps>
+  <Step title="Verify Go is installed">
+    GitHub CLI requires Go 1.26 or later.
+
+    ```sh
+    go version
+    ```
+
+    If Go is not installed, follow the instructions on [the Go website](https://golang.org/doc/install).
+  </Step>
+  <Step title="Clone the repository">
+    ```sh
+    git clone https://github.com/cli/cli.git gh-cli
+    cd gh-cli
+    ```
+  </Step>
+  <Step title="Build and install">
+    <Tabs>
+      <Tab title="Unix-like systems">
+        ```sh
+        # installs to '/usr/local' by default; sudo may be required
+        make install
+
+        # or install to a different location
+        make install prefix=/path/to/gh
+        ```
+      </Tab>
+      <Tab title="Windows">
+        ```pwsh
+        # build the bin\gh.exe binary
+        go run script\build.go
+        ```
+
+        There is no install step on Windows. Add `bin\` to your `PATH` manually or move `gh.exe` to a directory already on your `PATH`.
+      </Tab>
+    </Tabs>
+  </Step>
+  <Step title="Verify the installation">
+    <Tabs>
+      <Tab title="Unix-like systems">
+        ```sh
+        gh version
+        ```
+      </Tab>
+      <Tab title="Windows">
+        ```pwsh
+        bin\gh version
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+## GitHub Codespaces
+
+To add GitHub CLI to your codespace, add the following to your [devcontainer file](https://docs.github.com/en/codespaces/setting-up-your-project-for-codespaces/adding-features-to-a-devcontainer-file):
+
+```json
+"features": {
+  "ghcr.io/devcontainers/features/github-cli:1": {}
+}
+```
+
+## GitHub Actions
+
+[GitHub-hosted runners](https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners) ship with GitHub CLI pre-installed and updated weekly. No installation step is needed for most workflows.
+
+To use `gh` in a workflow, set the `GH_TOKEN` environment variable:
+
+```yaml
+env:
+  GH_TOKEN: ${{ github.token }}
+```
+
+## Verifying downloaded binaries
+
+Since version 2.50.0, `gh` produces [Build Provenance Attestations](https://github.blog/changelog/2024-06-25-artifact-attestations-is-generally-available/), giving you a cryptographically verifiable trail back to the origin repository, git revision, and build instructions. Attestations are signed using public-good [Sigstore](https://www.sigstore.dev/) PKI.
+
+<Tabs>
+  <Tab title="Using gh (already installed)">
+    If you already have `gh` installed, verifying a new release download is a single command:
+
+    ```shell
+    gh at verify -R cli/cli gh_2.62.0_macOS_arm64.zip
+    ```
+
+    Expected output:
+
+    ```
+    Loaded digest sha256:fdb77f31b8a6dd23c3fd858758d692a45f7fc76383e37d475bdcae038df92afc for file://gh_2.62.0_macOS_arm64.zip
+    Loaded 1 attestation from GitHub API
+    ✓ Verification succeeded!
+
+    sha256:fdb77f31b8a6dd23c3fd858758d692a45f7fc76383e37d475bdcae038df92afc was attested by:
+    REPO     PREDICATE_TYPE                  WORKFLOW
+    cli/cli  https://slsa.dev/provenance/v1  .github/workflows/deployment.yml@refs/heads/trunk
+    ```
+  </Tab>
+  <Tab title="Using cosign">
+    Download the [attestation bundle](https://github.com/cli/cli/attestations) for your release, then verify with `cosign`:
+
+    ```shell
+    cosign verify-blob-attestation --bundle cli-cli-attestation-3120304.sigstore.json \
+          --new-bundle-format \
+          --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
+          --certificate-identity="https://github.com/cli/cli/.github/workflows/deployment.yml@refs/heads/trunk" \
+          gh_2.62.0_macOS_arm64.zip
+    ```
+
+    Expected output:
+
+    ```
+    Verified OK
+    ```
+  </Tab>
+</Tabs>

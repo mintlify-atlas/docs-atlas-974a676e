@@ -1,0 +1,359 @@
+---
+title: Managing Codespaces
+description: Create, connect to, and manage GitHub Codespaces from the command line using gh codespace subcommands.
+---
+
+GitHub Codespaces gives you a fully configured cloud development environment. The `gh codespace` command (aliased as `gh cs`) lets you create, connect to, and manage codespaces without leaving your terminal.
+
+## Subcommands
+
+| Subcommand | Description |
+|---|---|
+| `create` | Create a new codespace |
+| `list` | List your codespaces |
+| `view` | View details about a codespace |
+| `ssh` | SSH into a codespace |
+| `cp` | Copy files between local and remote file systems |
+| `code` | Open a codespace in Visual Studio Code |
+| `delete` | Delete codespaces |
+| `edit` | Edit a codespace's display name or machine type |
+| `stop` | Stop a running codespace |
+| `rebuild` | Rebuild a codespace |
+| `logs` | Access codespace logs |
+| `ports` | List and manage forwarded ports |
+| `jupyter` | Open a codespace in JupyterLab |
+
+## Creating a Codespace
+
+<Steps>
+  <Step title="Create with interactive prompts">
+    Run `gh codespace create` without flags to be prompted for the repository, branch, devcontainer definition, and machine type.
+
+    ```bash
+    gh codespace create
+    ```
+  </Step>
+  <Step title="Create with flags">
+    Specify everything non-interactively:
+
+    ```bash
+    gh codespace create \
+      --repo owner/repo \
+      --branch main \
+      --machine basicLinux32gb \
+      --location WestUs2 \
+      --idle-timeout 30m \
+      --display-name "My Dev Environment"
+    ```
+  </Step>
+  <Step title="Watch post-create status">
+    Add `--status` to monitor dotfiles and post-create command progress after the codespace starts:
+
+    ```bash
+    gh codespace create --repo owner/repo --status
+    ```
+  </Step>
+</Steps>
+
+### `gh codespace create` flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--repo` | `-R` | Repository name with owner: `user/repo` |
+| `--branch` | `-b` | Repository branch |
+| `--machine` | `-m` | Hardware specifications for the VM |
+| `--location` | `-l` | Location: `EastUs`, `SouthEastAsia`, `WestEurope`, or `WestUs2` (determined automatically if omitted) |
+| `--devcontainer-path` | | Path to the `devcontainer.json` file to use when creating the codespace |
+| `--idle-timeout` | | Allowed inactivity before the codespace is stopped, e.g. `10m`, `1h` |
+| `--retention-period` | | Time after shutting down before the codespace is automatically deleted (maximum 30 days), e.g. `72h` |
+| `--display-name` | `-d` | Display name for the codespace (48 characters or less) |
+| `--default-permissions` | | Do not prompt to accept additional permissions requested by the codespace |
+| `--status` | `-s` | Show status of post-create command and dotfiles |
+| `--web` | `-w` | Create the codespace from the browser instead (cannot be used with `--display-name`, `--idle-timeout`, or `--retention-period`) |
+
+<Note>
+The `--location` flag accepts `EastUs`, `SouthEastAsia`, `WestEurope`, and `WestUs2`. If you omit it, a location is determined automatically based on your region.
+</Note>
+
+## Listing Codespaces
+
+```bash
+# List your codespaces (default: up to 30)
+gh codespace list
+
+# List up to 100 codespaces
+gh codespace list --limit 100
+
+# Filter by repository
+gh codespace list --repo owner/repo
+
+# Open the list in the browser
+gh codespace list --web
+```
+
+### `gh codespace list` flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--limit` | `-L` | Maximum number of codespaces to list (default: 30) |
+| `--repo` | `-R` | Filter by repository name (`user/repo`) |
+| `--org` | `-o` | List codespaces for an organization (admin-only) |
+| `--user` | `-u` | Filter by username (used with `--org`) |
+| `--web` | `-w` | Open the list in the browser |
+
+## Viewing Codespace Details
+
+```bash
+# Select interactively
+gh codespace view
+
+# View a specific codespace
+gh codespace view --codespace my-codespace-name
+
+# Output specific fields as JSON
+gh codespace view --json displayName,machineDisplayName,state
+```
+
+The `view` command displays: name, state, repository, git status, devcontainer path, machine display name, idle timeout, creation time, and retention period.
+
+## Connecting to a Codespace
+
+### SSH
+
+The `ssh` subcommand opens an interactive shell in your codespace. It automatically creates an SSH key pair in `~/.ssh` if you don't already have a valid pair.
+
+<Tabs>
+  <Tab title="Interactive">
+    ```bash
+    gh codespace ssh
+    ```
+  </Tab>
+  <Tab title="Specify codespace">
+    ```bash
+    gh codespace ssh --codespace my-codespace-name
+    ```
+  </Tab>
+  <Tab title="Run a command">
+    ```bash
+    gh codespace ssh -- ls /workspaces
+    ```
+  </Tab>
+  <Tab title="OpenSSH config integration">
+    Generate an OpenSSH config block and include it in `~/.ssh/config` so you can use plain `ssh` with tab completion:
+
+    ```bash
+    gh codespace ssh --config > ~/.ssh/codespaces
+    printf 'Match all\nInclude ~/.ssh/codespaces\n' >> ~/.ssh/config
+    ```
+  </Tab>
+</Tabs>
+
+### `gh codespace ssh` flags
+
+| Flag | Description |
+|---|---|
+| `--codespace`, `-c` | Name of the codespace |
+| `--profile` | Name of the SSH profile to use |
+| `--server-port` | SSH server port number (0 picks an unused port) |
+| `--debug`, `-d` | Log debug data to a file |
+| `--debug-file` | Path of the file to log to |
+| `--config` | Write OpenSSH configuration to stdout |
+
+### Copying Files
+
+The `cp` subcommand uses `scp` to copy files between your local machine and the codespace. Prefix remote paths with `remote:`.
+
+```bash
+# Copy a local file to the remote workspace
+gh codespace cp README.md remote:/workspaces/myrepo/
+
+# Copy remote files to a local directory
+gh codespace cp -e 'remote:~/*.go' ./local/
+
+# Recursively copy a directory
+gh codespace cp -r ./src remote:/workspaces/myrepo/src
+```
+
+| Flag | Description |
+|---|---|
+| `--recursive`, `-r` | Recursively copy directories |
+| `--expand`, `-e` | Expand remote file names on the remote shell (e.g. globs, env vars) |
+| `--profile`, `-p` | Name of the SSH profile to use |
+
+### Open in VS Code
+
+```bash
+# Open in VS Code desktop
+gh codespace code
+
+# Open in VS Code Insiders
+gh codespace code --insiders
+
+# Open in the VS Code web editor
+gh codespace code --web
+```
+
+### Open in JupyterLab
+
+Opens JupyterLab in your default browser by forwarding the Jupyter port locally.
+
+```bash
+gh codespace jupyter
+```
+
+## Stopping and Deleting Codespaces
+
+<Tabs>
+  <Tab title="Stop">
+    Stops a running codespace without deleting it.
+
+    ```bash
+    # Select interactively
+    gh codespace stop
+
+    # Stop a specific codespace
+    gh codespace stop --codespace my-codespace-name
+    ```
+
+    `gh codespace stop` flags: `--codespace` / `-c`, `--repo` / `-R`, `--org` / `-o`, `--user` / `-u`.
+  </Tab>
+  <Tab title="Delete">
+    ```bash
+    # Select interactively
+    gh codespace delete
+
+    # Delete all codespaces
+    gh codespace delete --all
+
+    # Delete codespaces older than 7 days
+    gh codespace delete --days 7
+
+    # Skip confirmation for codespaces with unsaved changes
+    gh codespace delete --force
+    ```
+
+    | Flag | Description |
+    |---|---|
+    | `--all` | Delete all codespaces |
+    | `--days N` | Delete codespaces older than N days |
+    | `--force`, `-f` | Skip confirmation for codespaces with unsaved changes |
+    | `--org`, `-o` | Organization login handle (admin-only) |
+    | `--user`, `-u` | Username to delete codespaces for (used with `--org`) |
+  </Tab>
+</Tabs>
+
+## Editing a Codespace
+
+Change the display name or machine type of an existing codespace.
+
+```bash
+# Rename a codespace
+gh codespace edit --display-name "Frontend Dev"
+
+# Upgrade the machine type
+gh codespace edit --machine standardLinux32gb
+```
+
+| Flag | Short | Description |
+|---|---|---|
+| `--display-name` | `-d` | Set the display name |
+| `--machine` | `-m` | Set hardware specifications for the VM |
+
+## Rebuilding a Codespace
+
+Rebuilding recreates the codespace container from your devcontainer configuration. Your code and current changes are preserved.
+
+```bash
+# Standard rebuild (uses cached Docker layers)
+gh codespace rebuild
+
+# Full rebuild (removes cached Docker images)
+gh codespace rebuild --full
+```
+
+<Warning>
+A full rebuild takes longer because it discards all Docker image caches. Use it when you need to pick up base image updates or troubleshoot environment issues.
+</Warning>
+
+## Accessing Logs
+
+```bash
+# Print creation logs
+gh codespace logs
+
+# Stream logs in real time
+gh codespace logs --follow
+```
+
+## Port Forwarding
+
+The `gh codespace ports` subcommand lets you list, forward, and change the visibility of ports exposed in your codespace.
+
+### Listing Ports
+
+```bash
+gh codespace ports
+```
+
+Output columns: **LABEL**, **PORT**, **VISIBILITY**, **BROWSE URL**.
+
+### Forwarding Ports
+
+Forward one or more `<remote-port>:<local-port>` pairs to localhost:
+
+```bash
+# Forward a single port
+gh codespace ports forward 3000:3000
+
+# Forward multiple ports
+gh codespace ports forward 3000:3000 5432:5432 8080:8080
+```
+
+The command blocks and keeps the tunnels open until you press Ctrl+C.
+
+### Setting Port Visibility
+
+Control who can access forwarded ports: `private` (only you), `org` (anyone in your GitHub organization), or `public` (anyone with the URL).
+
+```bash
+gh codespace ports visibility 3000:public 5432:private
+```
+
+<Tip>
+Use `--json` with `gh codespace ports` to get machine-readable output with the `sourcePort`, `visibility`, `label`, and `browseUrl` fields.
+</Tip>
+
+## Typical Workflows
+
+<Steps>
+  <Step title="Create and connect">
+    ```bash
+    gh codespace create --repo owner/repo --branch feature-branch
+    gh codespace ssh --codespace <name-printed-above>
+    ```
+  </Step>
+  <Step title="Forward a development server">
+    ```bash
+    gh codespace ports forward 3000:3000 --codespace my-codespace-name
+    ```
+
+    Open `http://localhost:3000` in your browser to access the server running inside the codespace.
+  </Step>
+  <Step title="Stop when done">
+    ```bash
+    gh codespace stop --codespace my-codespace-name
+    ```
+  </Step>
+</Steps>
+
+## Common Selector Flags
+
+Most `gh codespace` subcommands accept these flags to identify which codespace to act on:
+
+| Flag | Short | Description |
+|---|---|---|
+| `--codespace` | `-c` | Name of the codespace |
+| `--repo` | `-R` | Filter selection by repository name (`user/repo`) |
+| `--repo-owner` | | Filter selection by repository owner (username or org) |
+
+`--codespace` and `--repo` are mutually exclusive.

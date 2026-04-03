@@ -1,0 +1,350 @@
+---
+title: Environment Variables
+description: Environment variables recognized by gh that control authentication, behavior, output, and configuration paths.
+---
+
+gh recognizes a number of environment variables that let you control its behavior without modifying configuration files. Environment variables always take precedence over the corresponding configuration file values.
+
+Run `gh help environment` to display this list directly in your terminal.
+
+---
+
+## Authentication
+
+<AccordionGroup>
+  <Accordion title="GH_TOKEN / GITHUB_TOKEN">
+    An authentication token for commands targeting `github.com` or a subdomain of `ghe.com`. `GH_TOKEN` takes precedence over `GITHUB_TOKEN`.
+
+    Setting this variable avoids being prompted to authenticate and overrides any previously stored credentials.
+
+    ```bash
+    export GH_TOKEN=ghp_yourpersonalaccesstoken
+    gh pr list
+    ```
+
+    In GitHub Actions:
+
+    ```yaml
+    env:
+      GH_TOKEN: ${{ github.token }}
+    ```
+
+    <Note>
+      Prefer `GH_TOKEN` for fine-grained personal access tokens. Using `--with-token` with a fine-grained PAT can cause confusing behavior due to resource-level scoping.
+    </Note>
+  </Accordion>
+
+  <Accordion title="GH_ENTERPRISE_TOKEN / GITHUB_ENTERPRISE_TOKEN">
+    An authentication token for commands targeting a GitHub Enterprise Server host. `GH_ENTERPRISE_TOKEN` takes precedence over `GITHUB_ENTERPRISE_TOKEN`.
+
+    ```bash
+    export GH_ENTERPRISE_TOKEN=ghp_yourenterprisetoken
+    gh pr list --hostname enterprise.internal
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Host and repository targeting
+
+<AccordionGroup>
+  <Accordion title="GH_HOST">
+    Specify the GitHub hostname for commands where a hostname cannot be inferred from context (e.g., when run outside a git repository).
+
+    If this host has previously been authenticated with, its stored credentials are used. Otherwise, `GH_TOKEN` or `GH_ENTERPRISE_TOKEN` is also required.
+
+    ```bash
+    export GH_HOST=github.example.com
+    gh repo list
+    ```
+  </Accordion>
+
+  <Accordion title="GH_REPO">
+    Specify the target GitHub repository in `[HOST/]OWNER/REPO` format for commands that would otherwise use a local git repository.
+
+    ```bash
+    export GH_REPO=cli/cli
+    gh pr list
+
+    # Or inline for a single command
+    GH_REPO=cli/cli gh issue list
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Editor and browser
+
+<AccordionGroup>
+  <Accordion title="GH_EDITOR / GIT_EDITOR / VISUAL / EDITOR">
+    The editor to use when gh opens a text editor for authoring content. gh checks these variables in order: `GH_EDITOR`, `GIT_EDITOR`, `VISUAL`, `EDITOR`.
+
+    ```bash
+    export GH_EDITOR="code --wait"
+    gh pr create  # opens VS Code for the PR body
+    ```
+
+    You can also set this permanently in gh config:
+
+    ```bash
+    gh config set editor "code --wait"
+    ```
+  </Accordion>
+
+  <Accordion title="GH_BROWSER / BROWSER">
+    The web browser to use when gh opens URLs. `GH_BROWSER` takes precedence over `BROWSER`.
+
+    ```bash
+    export GH_BROWSER=firefox
+    gh pr view --web 123
+    ```
+
+    You can also set this permanently in gh config:
+
+    ```bash
+    gh config set browser firefox
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Output and display
+
+<AccordionGroup>
+  <Accordion title="GH_PAGER / PAGER">
+    A terminal pager program to pipe standard output through (e.g., `less`). `GH_PAGER` takes precedence over `PAGER`.
+
+    ```bash
+    export GH_PAGER=less
+    gh pr list
+
+    # Disable the pager for a single command
+    GH_PAGER=cat gh pr list
+    ```
+
+    You can also configure this permanently:
+
+    ```bash
+    gh config set pager less
+    ```
+  </Accordion>
+
+  <Accordion title="GH_FORCE_TTY">
+    Force terminal-style output even when output is redirected (e.g., piped to another command).
+
+    - Set to any non-empty value to force TTY output.
+    - Set to a number to specify the column width (e.g., `GH_FORCE_TTY=120`).
+    - Set to a percentage to apply against the current terminal width (e.g., `GH_FORCE_TTY=80%`).
+
+    ```bash
+    GH_FORCE_TTY=1 gh pr list | head -5
+    ```
+  </Accordion>
+
+  <Accordion title="GH_COLOR_LABELS">
+    Set to any value to display issue and PR labels using their RGB hex color codes in terminals that support truecolor.
+
+    ```bash
+    export GH_COLOR_LABELS=1
+    gh issue list
+    ```
+  </Accordion>
+
+  <Accordion title="GH_ACCESSIBLE_COLORS">
+    *(Preview)* Set to a truthy value to use customizable, 4-bit accessible colors.
+
+    ```bash
+    export GH_ACCESSIBLE_COLORS=1
+    ```
+  </Accordion>
+
+  <Accordion title="GH_MDWIDTH">
+    Default maximum column width for markdown render wrapping. The actual wrap width is the minimum of the terminal width, this value, and 120 (if not set). Affects commands like `gh pr view`.
+
+    ```bash
+    export GH_MDWIDTH=80
+    gh pr view 123
+    ```
+  </Accordion>
+
+  <Accordion title="NO_COLOR">
+    Set to any value to disable ANSI color escape sequences in output.
+
+    ```bash
+    NO_COLOR=1 gh pr list
+    ```
+  </Accordion>
+
+  <Accordion title="CLICOLOR">
+    Set to `0` to disable ANSI colors in output.
+
+    ```bash
+    CLICOLOR=0 gh pr list
+    ```
+  </Accordion>
+
+  <Accordion title="CLICOLOR_FORCE">
+    Set to a value other than `0` to keep ANSI colors in output even when output is piped.
+
+    ```bash
+    CLICOLOR_FORCE=1 gh pr list | cat
+    ```
+  </Accordion>
+
+  <Accordion title="GLAMOUR_STYLE">
+    The style to use for rendering Markdown. See [glamour styles](https://github.com/charmbracelet/glamour#styles) for available options.
+
+    ```bash
+    export GLAMOUR_STYLE=dark
+    gh pr view 123
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Debugging
+
+<AccordionGroup>
+  <Accordion title="GH_DEBUG">
+    Set to a truthy value to enable verbose output on stderr. Set to `api` to additionally log HTTP traffic details.
+
+    ```bash
+    # Enable verbose output
+    GH_DEBUG=1 gh pr list
+
+    # Include HTTP request/response details
+    GH_DEBUG=api gh api /user
+    ```
+  </Accordion>
+
+  <Accordion title="DEBUG (deprecated)">
+    Set to `1`, `true`, or `yes` to enable verbose output on stderr. Prefer `GH_DEBUG` instead.
+
+    ```bash
+    DEBUG=1 gh pr list
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Prompting and interaction
+
+<AccordionGroup>
+  <Accordion title="GH_PROMPT_DISABLED">
+    Set to any value to disable interactive prompting. Useful for scripting and CI environments where no TTY is available.
+
+    ```bash
+    export GH_PROMPT_DISABLED=1
+    gh pr create --title "Fix bug" --body "Fixes the issue"
+    ```
+
+    You can also set this via gh config:
+
+    ```bash
+    gh config set prompt disabled
+    ```
+  </Accordion>
+
+  <Accordion title="GH_ACCESSIBLE_PROMPTER">
+    *(Preview)* Set to a truthy value to enable prompts that are more compatible with speech synthesis and braille screen readers.
+
+    ```bash
+    export GH_ACCESSIBLE_PROMPTER=1
+    ```
+  </Accordion>
+
+  <Accordion title="GH_SPINNER_DISABLED">
+    Set to a truthy value to replace the animated spinner with a textual progress indicator.
+
+    ```bash
+    export GH_SPINNER_DISABLED=1
+    gh pr list
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Updates and extensions
+
+<AccordionGroup>
+  <Accordion title="GH_NO_UPDATE_NOTIFIER">
+    Set to any value to disable GitHub CLI update notifications. By default, gh checks for new versions once every 24 hours and displays an upgrade notice on stderr when a newer version is found.
+
+    ```bash
+    export GH_NO_UPDATE_NOTIFIER=1
+    ```
+  </Accordion>
+
+  <Accordion title="GH_NO_EXTENSION_UPDATE_NOTIFIER">
+    Set to any value to disable update notifications for gh extensions. By default, gh checks for new extension versions once every 24 hours when an extension is executed.
+
+    ```bash
+    export GH_NO_EXTENSION_UPDATE_NOTIFIER=1
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Paths and configuration
+
+<AccordionGroup>
+  <Accordion title="GH_CONFIG_DIR">
+    The directory where gh stores configuration files. If not set, gh uses the first applicable path from:
+
+    1. `$XDG_CONFIG_HOME/gh` (if `$XDG_CONFIG_HOME` is set)
+    2. `$AppData/GitHub CLI` (on Windows, if `$AppData` is set)
+    3. `$HOME/.config/gh`
+
+    ```bash
+    export GH_CONFIG_DIR=/custom/path/gh-config
+    gh auth status
+    ```
+  </Accordion>
+
+  <Accordion title="GH_PATH">
+    Set the path to the gh executable. Useful in environments such as Cygwin where gh cannot determine its own path automatically.
+
+    ```bash
+    export GH_PATH=/usr/local/bin/gh
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Quick reference
+
+| Variable | Purpose |
+|---|---|
+| `GH_TOKEN` | Auth token for github.com / ghe.com |
+| `GITHUB_TOKEN` | Auth token for github.com (lower precedence than `GH_TOKEN`) |
+| `GH_ENTERPRISE_TOKEN` | Auth token for GitHub Enterprise Server |
+| `GITHUB_ENTERPRISE_TOKEN` | Auth token for GHES (lower precedence than `GH_ENTERPRISE_TOKEN`) |
+| `GH_HOST` | Default GitHub hostname |
+| `GH_REPO` | Target repository (`[HOST/]OWNER/REPO`) |
+| `GH_EDITOR` | Editor program |
+| `GH_BROWSER` | Web browser program |
+| `GH_PAGER` | Terminal pager program |
+| `GH_DEBUG` | Enable verbose/debug output |
+| `GH_PROMPT_DISABLED` | Disable interactive prompts |
+| `GH_SPINNER_DISABLED` | Use textual progress instead of spinner |
+| `GH_NO_UPDATE_NOTIFIER` | Disable update notifications |
+| `GH_NO_EXTENSION_UPDATE_NOTIFIER` | Disable extension update notifications |
+| `GH_CONFIG_DIR` | Configuration directory path |
+| `GH_PATH` | Path to gh executable |
+| `GH_FORCE_TTY` | Force TTY-style output when piping |
+| `GH_COLOR_LABELS` | Display labels with RGB hex colors |
+| `GH_ACCESSIBLE_COLORS` | Use 4-bit accessible colors (preview) |
+| `GH_ACCESSIBLE_PROMPTER` | Use accessible prompter (preview) |
+| `GH_MDWIDTH` | Maximum markdown render width |
+| `NO_COLOR` | Disable all ANSI color output |
+| `CLICOLOR` | Disable ANSI colors when set to `0` |
+| `CLICOLOR_FORCE` | Force ANSI colors when piping |
+| `GLAMOUR_STYLE` | Markdown rendering style |

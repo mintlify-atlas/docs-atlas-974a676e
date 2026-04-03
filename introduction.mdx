@@ -1,0 +1,103 @@
+---
+title: "Introduction"
+description: "GitHub CLI brings pull requests, issues, and other GitHub concepts to the terminal next to where you are already working with git and your code."
+---
+
+## What is GitHub CLI?
+
+`gh` is GitHub on the command line. It brings pull requests, issues, and other GitHub concepts to the terminal next to where you are already working with `git` and your code.
+
+GitHub CLI is the **official** command-line tool built and maintained by a team at GitHub. When something is wrong, you can reach out to GitHub support or open an issue in the tracker where a GitHub employee will respond.
+
+GitHub CLI is supported on:
+
+- **GitHub.com**
+- **GitHub Enterprise Cloud**
+- **GitHub Enterprise Server 2.20+**
+
+on macOS, Windows, and Linux.
+
+## Key capabilities
+
+<CardGroup cols={2}>
+  <Card title="Pull requests" icon="code-pull-request">
+    Create, review, merge, and check out pull requests without leaving the terminal.
+  </Card>
+  <Card title="Issues" icon="circle-dot">
+    Create, list, edit, and close issues. Add labels, assignees, and milestones.
+  </Card>
+  <Card title="Repositories" icon="book">
+    Clone, fork, create, and manage repositories. View repo details and topics.
+  </Card>
+  <Card title="Releases" icon="tag">
+    Create and manage releases. Upload and download release assets.
+  </Card>
+  <Card title="Workflows" icon="arrows-rotate">
+    List, run, and inspect GitHub Actions workflows and runs.
+  </Card>
+  <Card title="Codespaces" icon="laptop-code">
+    Create, list, start, stop, and connect to GitHub Codespaces.
+  </Card>
+  <Card title="Extensions" icon="puzzle-piece">
+    Install, build, and manage community extensions that add new commands to `gh`.
+  </Card>
+  <Card title="API access" icon="terminal">
+    Make authenticated REST and GraphQL calls to the GitHub API directly from your shell.
+  </Card>
+  <Card title="Copilot" icon="robot">
+    Ask GitHub Copilot questions and get answers directly in your terminal.
+  </Card>
+  <Card title="Attestation" icon="shield-check">
+    Verify cryptographic build provenance attestations for downloaded release artifacts.
+  </Card>
+</CardGroup>
+
+## Architecture overview
+
+GitHub CLI is built in Go on top of [Cobra](https://github.com/spf13/cobra), the widely used CLI framework. The entry point is `cmd/gh/main.go`, which delegates to `internal/ghcmd.Main()` and then to `pkg/cmd/root.NewCmdRoot()`.
+
+Commands are organized into three groups:
+
+| Group | Description | Examples |
+|---|---|---|
+| **Core** | Day-to-day GitHub workflows | `pr`, `issue`, `repo`, `release`, `search` |
+| **GitHub Actions** | CI/CD automation | `run`, `workflow`, `cache` |
+| **Extension** | Community-built commands | Any installed `gh-*` extension |
+
+Each command group (`gh foo bar`) lives in `pkg/cmd/foo/bar/` and follows the same Options + Factory pattern throughout the codebase.
+
+## How it compares to hub
+
+For many years, [`hub`](https://github.com/github/hub) was the unofficial GitHub CLI tool. `gh` is a new project that explores what an official GitHub CLI can look like with a fundamentally different design.
+
+| | `gh` | `hub` |
+|---|---|---|
+| **Status** | Official — maintained by GitHub | Unofficial — maintained independently |
+| **Design** | Standalone tool focused on GitHub workflows | Proxy to `git`; safe to alias as `git` |
+| **Support** | GitHub support + issue tracker | Best-effort by maintainer |
+| **Focus** | Opinionated GitHub workflows | Git-compatible wrapper |
+
+The GitHub CLI team decided to start fresh rather than build on top of `hub`, in order to avoid 10 years of design decisions baked into `hub` and the assumption that a tool can be safely aliased to `git`.
+
+`gh` is **not** intended to be a drop-in replacement for `hub`. If you want a tool that acts as a wrapper for Git itself, `hub` may be a better fit. If you want a tool that simplifies GitHub workflows from the command line with official support, use `gh`.
+
+<Note>
+  Both tools can coexist. There is no need to uninstall `hub` before installing `gh`.
+</Note>
+
+## Platform support
+
+| Platform | Supported |
+|---|---|
+| GitHub.com | Yes |
+| GitHub Enterprise Cloud | Yes |
+| GitHub Enterprise Server 2.20+ | Yes |
+| macOS | Yes |
+| Linux | Yes |
+| Windows | Yes |
+
+To authenticate against GitHub Enterprise Server, pass your hostname with the `--hostname` flag:
+
+```bash
+gh auth login --hostname github.example.com
+```

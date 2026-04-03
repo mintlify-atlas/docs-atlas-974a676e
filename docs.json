@@ -1,122 +1,117 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "GitHub CLI",
+  "theme": "aspen",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#1c1414"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/2151f8be-52fe-460c-a0c8-caf4118ee974.png",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/cli/cli"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/cli/cli"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Workflows",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "guides/pull-requests",
+              "guides/issues",
+              "guides/repositories",
+              "guides/releases"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "GitHub Actions",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "guides/workflows",
+              "guides/runs",
+              "guides/secrets-variables"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Advanced Features",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "guides/codespaces",
+              "guides/extensions",
+              "guides/api-access",
+              "guides/attestation"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/authentication",
+              "configuration/settings",
+              "configuration/aliases",
+              "configuration/environment-variables"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Command Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Repository & Issues",
             "pages": [
-              "api-reference/introduction"
+              "commands/repo",
+              "commands/issue",
+              "commands/pr",
+              "commands/release",
+              "commands/label"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Actions & Automation",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "commands/workflow",
+              "commands/run",
+              "commands/secret",
+              "commands/variable",
+              "commands/cache"
+            ]
+          },
+          {
+            "group": "Collaboration",
+            "pages": [
+              "commands/codespace",
+              "commands/project",
+              "commands/org",
+              "commands/gist",
+              "commands/search"
+            ]
+          },
+          {
+            "group": "Tools & Utilities",
+            "pages": [
+              "commands/auth",
+              "commands/api",
+              "commands/extension",
+              "commands/attestation",
+              "commands/config"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

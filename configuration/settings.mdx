@@ -1,0 +1,274 @@
+---
+title: Settings
+description: View and update gh configuration options such as editor, git protocol, pager, browser, and more using gh config commands.
+---
+
+The `gh config` command group lets you read and write configuration options that control how gh behaves. Configuration is stored in `~/.config/gh/config.yml` (or the path set by `GH_CONFIG_DIR`).
+
+## Subcommands
+
+| Subcommand | Description |
+|---|---|
+| `gh config get <key>` | Print the value of a given configuration key |
+| `gh config set <key> <value>` | Update configuration with a value for the given key |
+| `gh config list` | Print a list of all configuration keys and values |
+| `gh config clear-cache` | Clear the cli cache |
+
+---
+
+## Configuration keys
+
+<AccordionGroup>
+  <Accordion title="git_protocol">
+    **Description:** The protocol to use for git clone and push operations.
+
+    **Default:** `https`
+
+    **Allowed values:** `https`, `ssh`
+
+    ```bash
+    gh config set git_protocol ssh
+    gh config set git_protocol https
+    ```
+  </Accordion>
+
+  <Accordion title="editor">
+    **Description:** The text editor program to use when gh needs to open an editor (e.g., for authoring issue or PR body text). If blank, gh defers to `GH_EDITOR`, `GIT_EDITOR`, `VISUAL`, or `EDITOR` environment variables.
+
+    **Default:** *(empty — defers to environment)*
+
+    ```bash
+    gh config set editor vim
+    gh config set editor "code --wait"
+    gh config set editor nano
+    ```
+  </Accordion>
+
+  <Accordion title="prompt">
+    **Description:** Toggle interactive prompting in the terminal. This is a global setting and cannot be overridden per hostname.
+
+    **Default:** `enabled`
+
+    **Allowed values:** `enabled`, `disabled`
+
+    ```bash
+    gh config set prompt disabled
+    gh config set prompt enabled
+    ```
+  </Accordion>
+
+  <Accordion title="prefer_editor_prompt">
+    **Description:** Toggle preference for editor-based interactive prompting in the terminal. This is a global setting and cannot be overridden per hostname.
+
+    **Default:** `disabled`
+
+    **Allowed values:** `enabled`, `disabled`
+
+    ```bash
+    gh config set prefer_editor_prompt enabled
+    ```
+  </Accordion>
+
+  <Accordion title="pager">
+    **Description:** A terminal pager program to send command output to (e.g., `less`). If blank, gh defers to the `GH_PAGER` or `PAGER` environment variables. Set to `cat` to disable the pager entirely.
+
+    **Default:** *(empty — defers to environment)*
+
+    ```bash
+    gh config set pager less
+    gh config set pager "less -R"
+    gh config set pager cat
+    ```
+  </Accordion>
+
+  <Accordion title="http_unix_socket">
+    **Description:** The path to a Unix socket through which gh makes HTTP connections. If blank, HTTP traffic is handled by `net/http.DefaultTransport`.
+
+    **Default:** *(empty)*
+
+    ```bash
+    gh config set http_unix_socket /var/run/my-proxy.sock
+    ```
+  </Accordion>
+
+  <Accordion title="browser">
+    **Description:** The web browser gh uses when opening URLs. If blank, gh defers to `GH_BROWSER` or `BROWSER` environment variables.
+
+    **Default:** *(empty — defers to environment)*
+
+    ```bash
+    gh config set browser firefox
+    gh config set browser "open -a 'Google Chrome'"
+    ```
+  </Accordion>
+
+  <Accordion title="color_labels">
+    **Description:** Whether to display labels using their RGB hex color codes in terminals that support truecolor.
+
+    **Default:** `disabled`
+
+    **Allowed values:** `enabled`, `disabled`
+
+    ```bash
+    gh config set color_labels enabled
+    ```
+  </Accordion>
+
+  <Accordion title="accessible_colors">
+    **Description:** Whether to use customizable, 4-bit accessible colors (preview feature).
+
+    **Default:** `disabled`
+
+    **Allowed values:** `enabled`, `disabled`
+
+    ```bash
+    gh config set accessible_colors enabled
+    ```
+  </Accordion>
+
+  <Accordion title="accessible_prompter">
+    **Description:** Whether to use an accessible prompter compatible with speech synthesis and braille screen readers (preview feature).
+
+    **Default:** `disabled`
+
+    **Allowed values:** `enabled`, `disabled`
+
+    ```bash
+    gh config set accessible_prompter enabled
+    ```
+  </Accordion>
+
+  <Accordion title="spinner">
+    **Description:** Whether to use an animated spinner as a progress indicator. When disabled, a textual progress indicator is used instead.
+
+    **Default:** `enabled`
+
+    **Allowed values:** `enabled`, `disabled`
+
+    ```bash
+    gh config set spinner disabled
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## gh config get
+
+Print the current value of a configuration key.
+
+```bash
+gh config get <key> [flags]
+```
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--host` | `-h` | Get a per-host setting |
+
+```bash
+# Get the global git_protocol setting
+gh config get git_protocol
+
+# Get the git_protocol setting for a specific host
+gh config get git_protocol --host github.com
+
+# Get the editor setting
+gh config get editor
+```
+
+---
+
+## gh config set
+
+Update a configuration key with a new value.
+
+```bash
+gh config set <key> <value> [flags]
+```
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--host` | `-h` | Set a per-host setting |
+
+```bash
+# Set the editor globally
+gh config set editor vim
+
+# Set an editor with arguments
+gh config set editor "code --wait"
+
+# Set git_protocol for a specific host only
+gh config set git_protocol ssh --host github.com
+
+# Disable prompts globally
+gh config set prompt disabled
+```
+
+<Note>
+  If you provide an unrecognized key, gh displays a warning but still writes the value. If you provide an invalid value for a key that has allowed values, gh returns an error.
+</Note>
+
+---
+
+## gh config list
+
+Print all configuration keys and their current values.
+
+```bash
+gh config list [flags]
+```
+
+**Aliases:** `gh config ls`
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--host` | `-h` | Get per-host configuration |
+
+```bash
+# List all configuration keys and values
+gh config list
+
+# List configuration for a specific host
+gh config list --host github.com
+```
+
+Sample output:
+
+```
+git_protocol=https
+editor=
+prompt=enabled
+prefer_editor_prompt=disabled
+pager=
+http_unix_socket=
+browser=
+color_labels=disabled
+accessible_colors=disabled
+accessible_prompter=disabled
+spinner=enabled
+```
+
+---
+
+## Per-host configuration
+
+Several configuration keys can be set at a per-host level using `--host`. Per-host settings take precedence over the global setting when gh targets that host.
+
+```bash
+# Use SSH for github.com but HTTPS for an enterprise host
+gh config set git_protocol ssh --host github.com
+gh config set git_protocol https --host enterprise.internal
+
+# Use a different browser for a specific host
+gh config set browser firefox --host enterprise.internal
+```
+
+<Tip>
+  Per-host configuration is stored in the `hosts` section of `~/.config/gh/config.yml`. You can inspect it directly or use `gh config list --host <hostname>` to view the effective settings for a host.
+</Tip>

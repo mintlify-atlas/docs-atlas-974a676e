@@ -1,0 +1,405 @@
+---
+title: "gh pr"
+description: "Manage GitHub pull requests from the command line"
+---
+
+Work with GitHub pull requests, including creating, reviewing, merging, and managing PR state, checks, and branches.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh pr create">
+    Create a pull request on GitHub. Runs interactively if title/body are not provided (unless `--fill` or `--fill-first` are used).
+
+    ```bash
+    gh pr create [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-d, --draft` | bool | false | Mark pull request as a draft |
+    | `-t, --title` | string | - | Title for the pull request |
+    | `-b, --body` | string | - | Body for the pull request |
+    | `-F, --body-file` | file | - | Read body text from file (use `-` to read from standard input) |
+    | `-B, --base` | string | - | The branch into which you want your code merged |
+    | `-H, --head` | string | - | The branch that contains commits for your pull request (default: current branch) |
+    | `-e, --editor` | bool | false | Skip prompts and open the text editor to write the title and body |
+    | `-w, --web` | bool | false | Open the web browser to create a pull request |
+    | `--fill-verbose` | bool | false | Use commits msg+body for description |
+    | `-f, --fill` | bool | false | Use commit info for title and body |
+    | `--fill-first` | bool | false | Use first commit info for title and body |
+    | `-r, --reviewer` | strings | - | Request reviews from people or teams by their handle |
+    | `-a, --assignee` | strings | - | Assign people by their login. Use `@me` to self-assign. |
+    | `-l, --label` | strings | - | Add labels by name |
+    | `-p, --project` | strings | - | Add the pull request to projects by title |
+    | `-m, --milestone` | string | - | Add the pull request to a milestone by name |
+    | `--no-maintainer-edit` | bool | false | Disable maintainer's ability to modify pull request |
+    | `--recover` | string | - | Recover input from a failed run of create |
+    | `-T, --template` | string | - | Template file to use as starting body text |
+    | `--dry-run` | bool | false | Print details instead of creating the PR (may still push git changes) |
+
+    **Example:**
+    ```bash
+    gh pr create --title "The bug is fixed" --body "Everything works again"
+    gh pr create --reviewer monalisa,hubot --reviewer myorg/team-name
+    gh pr create --base develop --head monalisa:feature
+    gh pr create --fill
+    gh pr create --draft --template "pull_request_template.md"
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr list">
+    List pull requests in a GitHub repository. By default, only open PRs are shown.
+
+    ```bash
+    gh pr list [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-w, --web` | bool | false | List pull requests in the web browser |
+    | `-L, --limit` | int | 30 | Maximum number of items to fetch |
+    | `-s, --state` | string | `open` | Filter by state (`open`, `closed`, `merged`, `all`) |
+    | `-B, --base` | string | - | Filter by base branch |
+    | `-H, --head` | string | - | Filter by head branch |
+    | `-l, --label` | strings | - | Filter by label |
+    | `-A, --author` | string | - | Filter by author |
+    | `--app` | string | - | Filter by GitHub App author |
+    | `-a, --assignee` | string | - | Filter by assignee |
+    | `-S, --search` | string | - | Search pull requests with query |
+    | `-d, --draft` | bool | - | Filter by draft state |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq` | expression | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh pr list --author "@me"
+    gh pr list --head "typo"
+    gh pr list --label bug --label "priority 1"
+    gh pr list --search "status:success review:required"
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr view">
+    Display the title, body, and other information about a pull request. Without an argument, shows the PR for the current branch.
+
+    ```bash
+    gh pr view [<number> | <url> | <branch>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-w, --web` | bool | false | Open a pull request in the browser |
+    | `-c, --comments` | bool | false | View pull request comments |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq` | expression | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh pr view 123
+    gh pr view 123 --comments
+    gh pr view --web
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr merge">
+    Merge a pull request on GitHub. Without an argument, merges the PR for the current branch.
+
+    ```bash
+    gh pr merge [<number> | <url> | <branch>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--admin` | bool | false | Use administrator privileges to merge a PR that does not meet requirements |
+    | `-d, --delete-branch` | bool | false | Delete the local and remote branch after merge |
+    | `-b, --body` | string | - | Body text for the merge commit |
+    | `-F, --body-file` | file | - | Read body text from file (use `-` to read from standard input) |
+    | `-t, --subject` | string | - | Subject text for the merge commit |
+    | `-m, --merge` | bool | false | Merge the commits with the base branch |
+    | `-r, --rebase` | bool | false | Rebase the commits onto the base branch |
+    | `-s, --squash` | bool | false | Squash the commits into one commit and merge it into the base branch |
+    | `--auto` | bool | false | Automatically merge only after necessary requirements are met |
+    | `--disable-auto` | bool | false | Disable auto-merge for this pull request |
+    | `--match-head-commit` | string | - | Commit SHA that the pull request head must match to allow merge |
+    | `-A, --author-email` | string | - | Email text for merge commit author |
+
+    **Example:**
+    ```bash
+    gh pr merge 123 --squash
+    gh pr merge 123 --merge --delete-branch
+    gh pr merge 123 --auto
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr review">
+    Add a review to a pull request. Without an argument, reviews the PR for the current branch.
+
+    ```bash
+    gh pr review [<number> | <url> | <branch>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-a, --approve` | bool | false | Approve pull request |
+    | `-r, --request-changes` | bool | false | Request changes on a pull request |
+    | `-c, --comment` | bool | false | Comment on a pull request |
+    | `-b, --body` | string | - | Specify the body of a review |
+    | `-F, --body-file` | file | - | Read body text from file (use `-` to read from standard input) |
+
+    **Example:**
+    ```bash
+    gh pr review --approve
+    gh pr review 123 --request-changes -b "needs more work"
+    gh pr review 123 --comment -b "interesting approach"
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr checkout">
+    Check out a pull request in git. Without an argument, prompts interactively from recent PRs.
+
+    ```bash
+    gh pr checkout [<number> | <url> | <branch>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--recurse-submodules` | bool | false | Update all submodules after checkout |
+    | `-f, --force` | bool | false | Reset the existing local branch to the latest state of the pull request |
+    | `--detach` | bool | false | Checkout PR with a detached HEAD |
+    | `-b, --branch` | string | - | Local branch name to use (default: name of the head branch) |
+
+    **Example:**
+    ```bash
+    gh pr checkout 32
+    gh pr checkout feature --branch local-feature
+    gh pr checkout 32 --force
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr diff">
+    View changes in a pull request. Without an argument, shows the diff for the current branch's PR.
+
+    ```bash
+    gh pr diff [<number> | <url> | <branch>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--color` | string | `auto` | Use color in diff output (`always`, `never`, `auto`) |
+    | `--patch` | bool | false | Display diff in patch format |
+    | `--name-only` | bool | false | Display only names of changed files |
+    | `-w, --web` | bool | false | Open the pull request diff in the browser |
+    | `-e, --exclude` | strings | - | Exclude files matching glob patterns from the diff |
+
+    **Example:**
+    ```bash
+    gh pr diff
+    gh pr diff 123
+    gh pr diff --exclude '*.yml' --exclude 'generated/*'
+    gh pr diff --name-only
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr close">
+    Close a pull request.
+
+    ```bash
+    gh pr close {<number> | <url> | <branch>} [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-c, --comment` | string | - | Leave a closing comment |
+    | `-d, --delete-branch` | bool | false | Delete the local and remote branch after close |
+
+    **Example:**
+    ```bash
+    gh pr close 123
+    gh pr close 123 --comment "Won't fix" --delete-branch
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr reopen">
+    Reopen a closed pull request.
+
+    ```bash
+    gh pr reopen {<number> | <url> | <branch>} [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-c, --comment` | string | - | Add a reopening comment |
+
+    **Example:**
+    ```bash
+    gh pr reopen 123
+    gh pr reopen 123 --comment "Revisiting this approach"
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr comment">
+    Add a comment to a GitHub pull request. Prompts interactively if body flags are not provided.
+
+    ```bash
+    gh pr comment [<number> | <url> | <branch>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-b, --body` | string | - | The comment body text |
+    | `-F, --body-file` | file | - | Read body text from file (use `-` to read from standard input) |
+    | `-e, --editor` | bool | false | Skip prompts and open the text editor to write the body |
+    | `-w, --web` | bool | false | Open the web browser to write the comment |
+    | `--edit-last` | bool | false | Edit the last comment of the current user |
+    | `--delete-last` | bool | false | Delete the last comment of the current user |
+    | `--yes` | bool | false | Skip the delete confirmation prompt when `--delete-last` is provided |
+    | `--create-if-none` | bool | false | Create a new comment if no comments are found (use with `--edit-last`) |
+
+    **Example:**
+    ```bash
+    gh pr comment 13 --body "Hi from GitHub CLI"
+    gh pr comment 13 --edit-last
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr edit">
+    Edit a pull request. Without an argument, edits the PR for the current branch.
+
+    ```bash
+    gh pr edit [<number> | <url> | <branch>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-t, --title` | string | - | Set the new title |
+    | `-b, --body` | string | - | Set the new body |
+    | `-F, --body-file` | file | - | Read body text from file (use `-` to read from standard input) |
+    | `-B, --base` | string | - | Change the base branch for this pull request |
+    | `--add-reviewer` | strings | - | Add or re-request reviewers by their login. Use `@copilot` to request Copilot. |
+    | `--remove-reviewer` | strings | - | Remove reviewers by their login. Use `@copilot` to remove Copilot. |
+    | `--add-assignee` | strings | - | Add assigned users by their login. Use `@me` or `@copilot`. |
+    | `--remove-assignee` | strings | - | Remove assigned users by their login. Use `@me` or `@copilot`. |
+    | `--add-label` | strings | - | Add labels by name |
+    | `--remove-label` | strings | - | Remove labels by name |
+    | `--add-project` | strings | - | Add the pull request to projects by title |
+    | `--remove-project` | strings | - | Remove the pull request from projects by title |
+    | `-m, --milestone` | string | - | Edit the milestone the pull request belongs to by name |
+    | `--remove-milestone` | bool | false | Remove the milestone association from the pull request |
+
+    **Example:**
+    ```bash
+    gh pr edit 23 --title "I found a bug" --body "Nothing works"
+    gh pr edit 23 --add-reviewer monalisa,hubot --remove-reviewer myorg/team-name
+    gh pr edit 23 --add-label "bug,help wanted" --remove-label "core"
+    gh pr edit 23 --base develop
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr ready">
+    Mark a pull request as ready for review. Without an argument, marks the current branch's PR.
+
+    ```bash
+    gh pr ready [<number> | <url> | <branch>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--undo` | bool | false | Convert a pull request to draft |
+
+    **Example:**
+    ```bash
+    gh pr ready 123
+    gh pr ready 123 --undo
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr status">
+    Show status of relevant pull requests: those assigned to you, where you're requested as reviewer, and your recently created ones.
+
+    ```bash
+    gh pr status [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-c, --conflict-status` | bool | false | Display the merge conflict status of each pull request |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq` | expression | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh pr status
+    gh pr status --conflict-status
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr update-branch">
+    Update a pull request branch with the latest changes from the base branch. Without an argument, uses the current branch's PR.
+
+    ```bash
+    gh pr update-branch [<number> | <url> | <branch>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--rebase` | bool | false | Update PR branch by rebasing on top of latest base branch |
+
+    **Example:**
+    ```bash
+    gh pr update-branch 23
+    gh pr update-branch 23 --rebase
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr revert">
+    Revert a merged pull request by creating a new reverting PR.
+
+    ```bash
+    gh pr revert {<number> | <url> | <branch>} [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-d, --draft` | bool | false | Mark revert pull request as a draft |
+    | `-t, --title` | string | - | Title for the revert pull request |
+    | `-b, --body` | string | - | Body for the revert pull request |
+    | `-F, --body-file` | file | - | Read body text from file (use `-` to read from standard input) |
+
+    **Example:**
+    ```bash
+    gh pr revert 123
+    gh pr revert 123 --title "Revert: fix memory leak" --draft
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr checks">
+    Show CI status for a single pull request. Without an argument, shows checks for the current branch's PR.
+
+    ```bash
+    gh pr checks [<number> | <url> | <branch>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-w, --web` | bool | false | Open the web browser to show details about checks |
+    | `--watch` | bool | false | Watch checks until they finish |
+    | `--fail-fast` | bool | false | Exit watch mode on first check failure |
+    | `-i, --interval` | int | 10 | Refresh interval in seconds in watch mode |
+    | `--required` | bool | false | Only show checks that are required |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq` | expression | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh pr checks 123
+    gh pr checks 123 --watch
+    gh pr checks 123 --watch --fail-fast
+    gh pr checks 123 --required
+    ```
+  </Accordion>
+</AccordionGroup>

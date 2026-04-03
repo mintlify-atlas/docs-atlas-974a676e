@@ -1,0 +1,400 @@
+---
+title: "gh repo"
+description: "Manage GitHub repositories from the command line"
+---
+
+Work with GitHub repositories, including creating, cloning, forking, editing, and managing repository settings, deploy keys, and autolinks.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh repo create">
+    Create a new GitHub repository. Run interactively with no arguments, or pass flags for non-interactive use. Use `--source` to create a remote from an existing local repo.
+
+    ```bash
+    gh repo create [<name>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-d, --description` | string | - | Description of the repository |
+    | `-h, --homepage` | URL | - | Repository home page URL |
+    | `-t, --team` | string | - | The name of the organization team to be granted access |
+    | `-p, --template` | string | - | Make the new repository based on a template repository |
+    | `--public` | bool | false | Make the new repository public |
+    | `--private` | bool | false | Make the new repository private |
+    | `--internal` | bool | false | Make the new repository internal |
+    | `-g, --gitignore` | string | - | Specify a gitignore template for the repository |
+    | `-l, --license` | string | - | Specify an Open Source License for the repository |
+    | `-s, --source` | string | - | Specify path to local repository to use as source |
+    | `-r, --remote` | string | - | Specify remote name for the new repository |
+    | `--push` | bool | false | Push local commits to the new repository |
+    | `-c, --clone` | bool | false | Clone the new repository to the current directory |
+    | `--disable-issues` | bool | false | Disable issues in the new repository |
+    | `--disable-wiki` | bool | false | Disable wiki in the new repository |
+    | `--include-all-branches` | bool | false | Include all branches from template repository |
+    | `--add-readme` | bool | false | Add a README file to the new repository |
+
+    **Example:**
+    ```bash
+    gh repo create my-project --public --clone
+    gh repo create my-project --private --source=. --remote=upstream
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo clone">
+    Clone a GitHub repository locally. Pass additional `git clone` flags after `--`.
+
+    ```bash
+    gh repo clone <repository> [<directory>] [-- <gitflags>...] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-u, --upstream-remote-name` | string | `upstream` | Upstream remote name when cloning a fork |
+    | `--no-upstream` | bool | false | Do not add an upstream remote when cloning a fork |
+
+    **Example:**
+    ```bash
+    gh repo clone cli/cli
+    gh repo clone cli/cli -- --depth=1
+    gh repo clone myfork --no-upstream
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo fork">
+    Create a fork of a repository. With no argument, forks the current repository. Additional `git clone` flags can be passed after `--`.
+
+    ```bash
+    gh repo fork [<repository>] [-- <gitflags>...] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--clone` | bool | false | Clone the fork |
+    | `--remote` | bool | false | Add a git remote for the fork |
+    | `--remote-name` | string | `origin` | Specify the name for the new remote |
+    | `--org` | string | - | Create the fork in an organization |
+    | `--fork-name` | string | - | Rename the forked repository |
+    | `--default-branch-only` | bool | false | Only include the default branch in the fork |
+
+    **Example:**
+    ```bash
+    gh repo fork cli/cli --clone
+    gh repo fork --org my-org --fork-name my-fork
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo view">
+    Display the description and README of a GitHub repository. With no argument, shows the current directory's repository.
+
+    ```bash
+    gh repo view [<repository>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-w, --web` | bool | false | Open a repository in the browser |
+    | `-b, --branch` | string | - | View a specific branch of the repository |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq` | expression | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh repo view cli/cli --web
+    gh repo view --branch main
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo edit">
+    Edit repository settings. Toggle a setting off with `--<flag>=false`. Run with no flags for interactive mode.
+
+    ```bash
+    gh repo edit [<repository>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-d, --description` | string | - | Description of the repository |
+    | `-h, --homepage` | URL | - | Repository home page URL |
+    | `--default-branch` | string | - | Set the default branch name for the repository |
+    | `--visibility` | string | - | Change the visibility (`public`, `private`, `internal`) |
+    | `--template` | bool | - | Make the repository available as a template repository |
+    | `--enable-issues` | bool | - | Enable issues in the repository |
+    | `--enable-projects` | bool | - | Enable projects in the repository |
+    | `--enable-wiki` | bool | - | Enable wiki in the repository |
+    | `--enable-discussions` | bool | - | Enable discussions in the repository |
+    | `--enable-merge-commit` | bool | - | Enable merging pull requests via merge commit |
+    | `--enable-squash-merge` | bool | - | Enable merging pull requests via squashed commit |
+    | `--enable-rebase-merge` | bool | - | Enable merging pull requests via rebase |
+    | `--enable-auto-merge` | bool | - | Enable auto-merge functionality |
+    | `--enable-advanced-security` | bool | - | Enable advanced security in the repository |
+    | `--enable-secret-scanning` | bool | - | Enable secret scanning in the repository |
+    | `--enable-secret-scanning-push-protection` | bool | - | Enable secret scanning push protection (requires secret scanning) |
+    | `--delete-branch-on-merge` | bool | - | Delete head branch when pull requests are merged |
+    | `--allow-forking` | bool | - | Allow forking of an organization repository |
+    | `--allow-update-branch` | bool | - | Allow a PR head branch behind its base to be updated |
+    | `--squash-merge-commit-message` | string | - | Default squash merge commit message (`default`, `pr-title`, `pr-title-commits`, `pr-title-description`) |
+    | `--add-topic` | strings | - | Add repository topic |
+    | `--remove-topic` | strings | - | Remove repository topic |
+    | `--accept-visibility-change-consequences` | bool | false | Accept the consequences of changing the repository visibility |
+
+    **Example:**
+    ```bash
+    gh repo edit --enable-issues --enable-wiki
+    gh repo edit --enable-projects=false
+    gh repo edit --visibility private --accept-visibility-change-consequences
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo list">
+    List repositories owned by a user or organization.
+
+    ```bash
+    gh repo list [<owner>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-L, --limit` | int | 30 | Maximum number of repositories to list |
+    | `--source` | bool | false | Show only non-forks |
+    | `--fork` | bool | false | Show only forks |
+    | `-l, --language` | string | - | Filter by primary coding language |
+    | `--topic` | strings | - | Filter by topic |
+    | `--visibility` | string | - | Filter by visibility (`public`, `private`, `internal`) |
+    | `--archived` | bool | false | Show only archived repositories |
+    | `--no-archived` | bool | false | Omit archived repositories |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq` | expression | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh repo list monalisa
+    gh repo list --fork --language Go
+    gh repo list myorg --visibility public
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo delete">
+    Delete a GitHub repository. With no argument, deletes the current repository. Requires the `delete_repo` scope.
+
+    ```bash
+    gh repo delete [<repository>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--yes` | bool | false | Confirm deletion without prompting |
+
+    **Example:**
+    ```bash
+    gh repo delete owner/repo --yes
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo archive">
+    Archive a GitHub repository. With no argument, archives the current repository.
+
+    ```bash
+    gh repo archive [<repository>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-y, --yes` | bool | false | Skip the confirmation prompt |
+
+    **Example:**
+    ```bash
+    gh repo archive owner/repo --yes
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo unarchive">
+    Unarchive a GitHub repository. With no argument, unarchives the current repository.
+
+    ```bash
+    gh repo unarchive [<repository>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-y, --yes` | bool | false | Skip the confirmation prompt |
+
+    **Example:**
+    ```bash
+    gh repo unarchive owner/repo --yes
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo rename">
+    Rename a GitHub repository. By default, renames the current repository. Use `--repo` to target a specific one.
+
+    ```bash
+    gh repo rename [<new-name>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-y, --yes` | bool | false | Skip the confirmation prompt |
+
+    **Example:**
+    ```bash
+    gh repo rename baz
+    gh repo rename -R qux/quux baz
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo sync">
+    Sync destination repository from source repository using the default branch. Without an argument, syncs the local repository.
+
+    ```bash
+    gh repo sync [<destination-repository>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-s, --source` | string | - | Source repository |
+    | `-b, --branch` | string | - | Branch to sync (defaults to the default branch) |
+    | `--force` | bool | false | Hard reset the destination branch to match the source |
+
+    **Example:**
+    ```bash
+    gh repo sync
+    gh repo sync --branch v1
+    gh repo sync owner/cli-fork
+    gh repo sync owner/repo --source owner2/repo2
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo set-default">
+    Configure the default remote repository for the current directory. Must be run from inside a git repository.
+
+    ```bash
+    gh repo set-default [<repository>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-v, --view` | bool | false | View the current default repository |
+    | `-u, --unset` | bool | false | Unset the current default repository |
+
+    **Example:**
+    ```bash
+    gh repo set-default
+    gh repo set-default owner/repo
+    gh repo set-default --view
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo deploy-key add">
+    Add a deploy key to a GitHub repository.
+
+    ```bash
+    gh repo deploy-key add <key-file> [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-t, --title` | string | - | Title of the new key |
+    | `-w, --allow-write` | bool | false | Allow write access for the key |
+
+    **Example:**
+    ```bash
+    gh repo deploy-key add ~/.ssh/gh-test.pub --title "CI key"
+    gh repo deploy-key add ~/.ssh/gh-test.pub --allow-write
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo deploy-key delete">
+    Delete a deploy key from a GitHub repository.
+
+    ```bash
+    gh repo deploy-key delete <key-id>
+    ```
+
+    No additional flags. The key ID is a required positional argument.
+
+    **Example:**
+    ```bash
+    gh repo deploy-key delete 1234567
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo deploy-key list">
+    List deploy keys in a GitHub repository.
+
+    ```bash
+    gh repo deploy-key list [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--json` | string | - | Output JSON with specified fields (`id`, `key`, `title`, `createdAt`, `readOnly`) |
+    | `--jq` | expression | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh repo deploy-key list
+    gh repo deploy-key list --json id,title,readOnly
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo autolink create">
+    Create a new autolink reference for a repository. By default, autolinks are alphanumeric.
+
+    ```bash
+    gh repo autolink create <keyPrefix> <urlTemplate> [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-n, --numeric` | bool | false | Mark autolink as numeric (matches `0-9` only) |
+
+    **Example:**
+    ```bash
+    gh repo autolink create TICKET- "https://example.com/TICKET?query=<num>"
+    gh repo autolink create STORY- "https://example.com/STORY?id=<num>" --numeric
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo autolink delete">
+    Delete an autolink reference for a repository.
+
+    ```bash
+    gh repo autolink delete <id> [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--yes` | bool | false | Confirm deletion without prompting |
+
+    **Example:**
+    ```bash
+    gh repo autolink delete 42 --yes
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo autolink list">
+    List autolink references for a GitHub repository. Only available to repository administrators.
+
+    ```bash
+    gh repo autolink list [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-w, --web` | bool | false | List autolink references in the web browser |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq` | expression | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh repo autolink list
+    gh repo autolink list --web
+    ```
+  </Accordion>
+</AccordionGroup>

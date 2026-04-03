@@ -1,0 +1,388 @@
+---
+title: "Pull requests"
+description: "Create, review, and merge pull requests using the GitHub CLI."
+---
+
+The `gh pr` command lets you manage the full pull request lifecycle from your terminal — from opening a PR to merging it and cleaning up the branch.
+
+## Subcommands
+
+| Subcommand | Description |
+|---|---|
+| `create` | Create a pull request |
+| `list` | List pull requests in a repository |
+| `view` | Display the details of a pull request |
+| `merge` | Merge a pull request |
+| `review` | Add a review to a pull request |
+| `checkout` | Check out a pull request in git |
+| `diff` | View changes in a pull request |
+| `close` | Close a pull request |
+| `reopen` | Reopen a pull request |
+| `comment` | Add a comment to a pull request |
+| `edit` | Edit a pull request |
+| `ready` | Mark a pull request as ready for review |
+| `status` | Show the status of relevant pull requests |
+| `update-branch` | Update a pull request branch |
+| `revert` | Revert a merged pull request |
+
+---
+
+## Create a pull request
+
+```bash
+gh pr create [flags]
+```
+
+<Note>
+Without `--title` and `--body`, `gh pr create` opens an interactive prompt. In non-interactive environments, you must supply both flags, or use `--fill`, `--fill-first`, or `--fill-verbose`.
+</Note>
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--title <text>` | `-t` | Title for the pull request |
+| `--body <text>` | `-b` | Body for the pull request |
+| `--body-file <file>` | `-F` | Read body text from a file (use `-` for stdin) |
+| `--base <branch>` | `-B` | The branch into which you want your code merged |
+| `--head <branch>` | `-H` | The branch that contains commits for your pull request (default: current branch) |
+| `--draft` | `-d` | Mark pull request as a draft |
+| `--reviewer <handle>` | `-r` | Request reviews from people or teams by their handle |
+| `--assignee <login>` | `-a` | Assign people by their login. Use `@me` to self-assign |
+| `--label <name>` | `-l` | Add labels by name |
+| `--project <title>` | `-p` | Add the pull request to projects by title |
+| `--milestone <name>` | `-m` | Add the pull request to a milestone by name |
+| `--template <file>` | `-T` | Template file to use as starting body text |
+| `--fill` | `-f` | Use commit info for title and body |
+| `--fill-first` | | Use first commit info for title and body |
+| `--fill-verbose` | | Use commits message and body for description |
+| `--editor` | `-e` | Skip prompts and open the text editor to write the title and body |
+| `--web` | `-w` | Open the web browser to create a pull request |
+| `--no-maintainer-edit` | | Disable maintainer's ability to modify pull request |
+| `--dry-run` | | Print details instead of creating the PR. May still push git changes |
+| `--recover <file>` | | Recover input from a failed run of create |
+
+### Examples
+
+<CodeGroup>
+
+```bash Basic create
+gh pr create --title "Fix login bug" --body "Resolves the issue with OAuth tokens"
+```
+
+```bash Draft with reviewers
+gh pr create --draft --reviewer monalisa,hubot --reviewer myorg/team-name
+```
+
+```bash Autofill from commits
+gh pr create --fill
+```
+
+```bash Custom base branch
+gh pr create --base develop --head monalisa:feature
+```
+
+```bash With template
+gh pr create --template "pull_request_template.md"
+```
+
+</CodeGroup>
+
+---
+
+## List pull requests
+
+```bash
+gh pr list [flags]
+```
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--state <state>` | `-s` | Filter by state: `open`, `closed`, `merged`, `all` (default: `open`) |
+| `--base <branch>` | `-B` | Filter by base branch |
+| `--head <branch>` | `-H` | Filter by head branch |
+| `--label <name>` | `-l` | Filter by label |
+| `--author <login>` | `-A` | Filter by author |
+| `--assignee <login>` | `-a` | Filter by assignee |
+| `--search <query>` | `-S` | Search pull requests with a query |
+| `--draft` | `-d` | Filter by draft state |
+| `--limit <number>` | `-L` | Maximum number of items to fetch (default: 30) |
+| `--web` | `-w` | List pull requests in the web browser |
+| `--json <fields>` | | Output specified fields in JSON format |
+| `--jq <expression>` | | Filter JSON output using a jq expression |
+| `--template <format>` | | Format JSON output using a Go template |
+
+### Examples
+
+<CodeGroup>
+
+```bash List your open PRs
+gh pr list --author "@me"
+```
+
+```bash List by label
+gh pr list --label bug --label "priority 1"
+```
+
+```bash Search with query syntax
+gh pr list --search "status:success review:required"
+```
+
+```bash List merged PRs
+gh pr list --state merged
+```
+
+```bash Find PR by commit SHA
+gh pr list --search "abc1234" --state merged
+```
+
+</CodeGroup>
+
+### JSON output
+
+Use `--json` to retrieve specific fields and `--jq` to filter the result:
+
+```bash
+# Get PR numbers and titles as JSON
+gh pr list --json number,title
+
+# Extract only PR titles using jq
+gh pr list --json number,title --jq '.[].title'
+
+# List draft PRs with their URLs
+gh pr list --draft --json number,title,url --jq '.[] | "\(.number): \(.title) \(.url)"'
+```
+
+---
+
+## Review a pull request
+
+```bash
+gh pr review [<number> | <url> | <branch>] [flags]
+```
+
+Without an argument, reviews the pull request for the current branch.
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--approve` | `-a` | Approve pull request |
+| `--request-changes` | `-r` | Request changes on a pull request |
+| `--comment` | `-c` | Comment on a pull request |
+| `--body <text>` | `-b` | Specify the body of a review |
+| `--body-file <file>` | `-F` | Read body text from a file (use `-` for stdin) |
+
+<Warning>
+`--request-changes` and `--comment` require a non-empty `--body`. Approvals may have an empty body.
+</Warning>
+
+### Examples
+
+```bash
+# Approve the current branch's PR
+gh pr review --approve
+
+# Request changes with a comment
+gh pr review 123 --request-changes --body "needs more tests"
+
+# Leave a comment
+gh pr review --comment --body "Looks good overall, one minor nit"
+```
+
+---
+
+## Merge a pull request
+
+```bash
+gh pr merge [<number> | <url> | <branch>] [flags]
+```
+
+Without an argument, merges the pull request for the current branch.
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--merge` | `-m` | Merge the commits with the base branch |
+| `--squash` | `-s` | Squash the commits into one commit and merge it into the base branch |
+| `--rebase` | `-r` | Rebase the commits onto the base branch |
+| `--delete-branch` | `-d` | Delete the local and remote branch after merge |
+| `--auto` | | Automatically merge only after necessary requirements are met |
+| `--disable-auto` | | Disable auto-merge for this pull request |
+| `--admin` | | Use administrator privileges to merge a pull request that does not meet requirements |
+| `--subject <text>` | `-t` | Subject text for the merge commit |
+| `--body <text>` | `-b` | Body text for the merge commit |
+| `--body-file <file>` | `-F` | Read body text from a file (use `-` for stdin) |
+| `--match-head-commit <SHA>` | | Commit SHA that the pull request head must match to allow merge |
+| `--author-email <email>` | `-A` | Email text for merge commit author |
+
+<Note>
+Only one of `--merge`, `--rebase`, or `--squash` may be specified. When targeting a branch that requires a merge queue, no merge strategy is required.
+</Note>
+
+### Examples
+
+<CodeGroup>
+
+```bash Squash and delete branch
+gh pr merge 42 --squash --delete-branch
+```
+
+```bash Enable auto-merge
+gh pr merge 42 --merge --auto
+```
+
+```bash Rebase merge
+gh pr merge --rebase
+```
+
+```bash Admin override
+gh pr merge 42 --merge --admin
+```
+
+</CodeGroup>
+
+---
+
+## Real-world workflow
+
+The following steps walk through a complete PR workflow from branch creation to merge.
+
+<Steps>
+  <Step title="Create your feature branch and push">
+    ```bash
+    git checkout -b fix/login-bug
+    # make changes...
+    git add .
+    git commit -m "fix: resolve OAuth token expiry issue"
+    ```
+  </Step>
+
+  <Step title="Create a pull request">
+    ```bash
+    gh pr create \
+      --title "Fix: resolve OAuth token expiry issue" \
+      --body "Closes #42. Adjusts token refresh logic to handle edge cases." \
+      --base main \
+      --reviewer monalisa \
+      --label bug
+    ```
+  </Step>
+
+  <Step title="Request a review">
+    ```bash
+    # If you need to add a reviewer after creation
+    gh pr edit --add-reviewer hubot
+    ```
+  </Step>
+
+  <Step title="Check PR status">
+    ```bash
+    gh pr status
+    ```
+  </Step>
+
+  <Step title="Review a PR (as a reviewer)">
+    ```bash
+    # Approve
+    gh pr review 101 --approve
+
+    # Or request changes
+    gh pr review 101 --request-changes --body "Please add unit tests for the refresh path"
+    ```
+  </Step>
+
+  <Step title="Mark as ready (if it was a draft)">
+    ```bash
+    gh pr ready 101
+    ```
+  </Step>
+
+  <Step title="Merge and delete the branch">
+    ```bash
+    gh pr merge 101 --squash --delete-branch
+    ```
+  </Step>
+</Steps>
+
+---
+
+## Other subcommands
+
+<AccordionGroup>
+  <Accordion title="gh pr view">
+    Display the details of a pull request.
+
+    ```bash
+    # View current branch's PR
+    gh pr view
+
+    # View a specific PR by number
+    gh pr view 123
+
+    # Open in browser
+    gh pr view 123 --web
+
+    # Output as JSON
+    gh pr view 123 --json number,title,state,body
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr checkout">
+    Check out a pull request locally.
+
+    ```bash
+    gh pr checkout 123
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr diff">
+    View changes in a pull request.
+
+    ```bash
+    gh pr diff 123
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr comment">
+    Add a comment to a pull request.
+
+    ```bash
+    gh pr comment 123 --body "Ship it!"
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr edit">
+    Edit a pull request's title, body, assignees, labels, reviewers, projects, or milestone.
+
+    ```bash
+    gh pr edit 123 --title "New title" --add-label enhancement --add-reviewer monalisa
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr close and gh pr reopen">
+    ```bash
+    gh pr close 123
+    gh pr reopen 123
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr update-branch">
+    Update a pull request's branch with the latest commits from the base branch.
+
+    ```bash
+    gh pr update-branch 123
+    ```
+  </Accordion>
+
+  <Accordion title="gh pr revert">
+    Revert a merged pull request.
+
+    ```bash
+    gh pr revert 123
+    ```
+  </Accordion>
+</AccordionGroup>

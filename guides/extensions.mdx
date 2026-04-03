@@ -1,0 +1,268 @@
+---
+title: GitHub CLI Extensions
+description: Install, create, and manage gh extensions to add custom commands to the GitHub CLI.
+---
+
+GitHub CLI extensions are repositories that provide additional `gh` commands. You install an extension once and then call it as `gh <extname>` just like any built-in command.
+
+The name of an extension repository must start with `gh-`. When you run `gh <extname>`, the CLI dispatches to the `gh-<extname>` executable provided by the extension. Extensions cannot override built-in `gh` commands — if there is a conflict, use `gh extension exec <extname>` instead.
+
+<Note>
+`gh` checks for extension upgrades once every 24 hours and displays an upgrade notice when one is available. See `gh help environment` to learn how to disable these notices.
+</Note>
+
+## Subcommands
+
+| Subcommand | Description |
+|---|---|
+| `install` | Install an extension from a GitHub repository |
+| `upgrade` | Upgrade one or all installed extensions |
+| `remove` | Remove an installed extension |
+| `list` | List installed extensions |
+| `search` | Search available extensions on GitHub |
+| `browse` | Browse and manage extensions in an interactive TUI |
+| `create` | Scaffold a new extension repository |
+| `exec` | Execute an installed extension by name (useful when the name conflicts with a built-in command) |
+
+## Installing Extensions
+
+<Tabs>
+  <Tab title="From GitHub">
+    Provide the repository in `OWNER/REPO` format:
+
+    ```bash
+    gh extension install owner/gh-foobar
+    ```
+  </Tab>
+  <Tab title="From a full URL">
+    Useful for extensions hosted on GitHub Enterprise Server:
+
+    ```bash
+    gh extension install https://my.ghes.com/owner/gh-foobar
+    ```
+  </Tab>
+  <Tab title="From a local repository">
+    Use `.` to install from the current working directory (common during development):
+
+    ```bash
+    gh extension install .
+    ```
+
+    The CLI will create a symbolic link pointing to the executable in your repository root.
+  </Tab>
+</Tabs>
+
+### `gh extension install` flags
+
+| Flag | Description |
+|---|---|
+| `--pin` | Pin the extension to a specific release tag or commit ref |
+| `--force` | Force install even if the extension is already installed (upgrades it) |
+
+```bash
+# Install pinned to a specific release tag
+gh extension install owner/gh-foobar --pin v1.2.3
+
+# Install pinned to a specific commit
+gh extension install owner/gh-foobar --pin abc1234
+```
+
+<Info>
+For remote repositories, `gh` first looks for prebuilt release artifacts (binary extensions). If no release is found, it clones the repository and expects an executable script at the root (script extensions).
+</Info>
+
+## Listing Installed Extensions
+
+```bash
+gh extension list
+```
+
+Output columns: **NAME** (`gh <extname>`), **REPO** (`owner/repo`), **VERSION**.
+
+## Upgrading Extensions
+
+```bash
+# Upgrade a single extension
+gh extension upgrade foobar
+
+# Upgrade all installed extensions
+gh extension upgrade --all
+
+# Preview what would be upgraded without making changes
+gh extension upgrade --all --dry-run
+
+# Force re-installation even if already at latest
+gh extension upgrade foobar --force
+```
+
+| Flag | Description |
+|---|---|
+| `--all` | Upgrade all installed extensions |
+| `--force` | Force upgrade |
+| `--dry-run` | Only display which upgrades would occur |
+
+## Removing Extensions
+
+```bash
+gh extension remove foobar
+```
+
+## Searching for Extensions
+
+```bash
+# List the first 30 extensions sorted by star count
+gh extension search
+
+# Search by keyword
+gh extension search "branch management"
+
+# Filter by owner
+gh extension search --owner github
+
+# Sort by recently updated, ascending
+gh extension search --sort updated --order asc
+
+# Show more results
+gh extension search --limit 100
+
+# Open search in the browser
+gh extension search --web
+```
+
+### `gh extension search` flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--limit` | `-L` | Maximum number of results to fetch (default: 30) |
+| `--owner` | | Filter by owner |
+| `--sort` | | Sort by `forks`, `help-wanted-issues`, `stars`, or `updated` |
+| `--order` | | Order results `asc` or `desc` |
+| `--license` | | Filter by license type |
+| `--web` | `-w` | Open results in the browser |
+
+<Tip>
+Browse the full catalog at [github.com/topics/gh-extension](https://github.com/topics/gh-extension).
+</Tip>
+
+## Interactive Browser
+
+The `browse` subcommand opens a full-screen terminal UI for discovering, installing, and removing extensions.
+
+```bash
+gh extension browse
+```
+
+Press `?` after launching to see keyboard shortcuts, and `q` to quit.
+
+```bash
+# Use a single-column layout (helpful for screen readers)
+gh extension browse --single-column
+```
+
+## Executing Extensions
+
+If an extension name conflicts with a built-in `gh` command, use `exec` to call it explicitly:
+
+```bash
+# Call gh-label extension without conflicting with gh label
+gh extension exec label
+```
+
+## Creating Your Own Extension
+
+The `create` subcommand scaffolds a new extension repository. Run it interactively or pass flags directly.
+
+<Steps>
+  <Step title="Create the extension">
+    <CodeGroup>
+      ```bash Script (Bash, Ruby, Python, etc.)
+      gh extension create my-extension
+      ```
+
+      ```bash Go (precompiled binary)
+      gh extension create --precompiled=go my-extension
+      ```
+
+      ```bash Other precompiled (C++, Rust, etc.)
+      gh extension create --precompiled=other my-extension
+      ```
+    </CodeGroup>
+
+    The CLI creates a directory named `gh-my-extension` with scaffolding appropriate for your chosen type.
+  </Step>
+  <Step title="Install and test locally">
+    ```bash
+    cd gh-my-extension
+    gh extension install .
+    gh my-extension
+    ```
+  </Step>
+  <Step title="Publish">
+    ```bash
+    gh repo create
+    ```
+
+    Push your `gh-<name>` repository to GitHub. Anyone can then install it with `gh extension install <owner>/gh-<name>`.
+  </Step>
+</Steps>
+
+### Extension types
+
+<Accordion title="Script extensions (Bash, Ruby, Python, etc.)">
+Script extensions are the simplest type. The repository root must contain an executable script named `gh-<extname>`. Here is the scaffold template:
+
+```bash
+#!/usr/bin/env bash
+set -e
+
+# Your extension logic here
+echo "Hello from my extension!"
+
+# Pass arguments through to gh api
+# gh issue list "$@" -R cli/cli
+```
+
+No build step is required — just make the script executable.
+</Accordion>
+
+<Accordion title="Go precompiled extensions">
+`--precompiled=go` creates a Go module with a `main.go` using the `go-gh` library:
+
+```go
+package main
+
+import (
+    "fmt"
+
+    "github.com/cli/go-gh/v2/pkg/api"
+)
+
+func main() {
+    client, err := api.DefaultRESTClient()
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    response := struct{ Login string }{}
+    err = client.Get("user", &response)
+    if err != nil {
+        fmt.Println(err)
+        return
+    }
+    fmt.Printf("running as %s\n", response.Login)
+}
+```
+
+Rebuild with `go build` after each change, then run `gh <extname>` to test.
+</Accordion>
+
+<Accordion title="Other precompiled extensions (C++, Rust, etc.)">
+`--precompiled=other` creates a scaffold with a `script/build.sh` you fill in with your own compilation steps. You are responsible for producing a binary named `gh-<extname>` in the repository root.
+</Accordion>
+
+## Extension Naming Convention
+
+- The repository **must** be named `gh-<extname>`.
+- The executable inside the repository **must** also be named `gh-<extname>` (or `gh-<extname>.exe` on Windows).
+- The short name you use when calling it is `<extname>` — e.g., `gh foobar` for `gh-foobar`.
+- Extension names must not conflict with built-in `gh` commands (use `gh extension exec` if they do).

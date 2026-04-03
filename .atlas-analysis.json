@@ -1,0 +1,140 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "GitHub CLI",
+  "projectDescription": "GitHub's official command-line tool that brings pull requests, issues, and other GitHub concepts to the terminal.",
+  "theme": "aspen",
+  "primaryColor": "#1c1414",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Workflows",
+            "pages": [
+              "guides/pull-requests",
+              "guides/issues",
+              "guides/repositories",
+              "guides/releases"
+            ]
+          },
+          {
+            "group": "GitHub Actions",
+            "pages": [
+              "guides/workflows",
+              "guides/runs",
+              "guides/secrets-variables"
+            ]
+          },
+          {
+            "group": "Advanced Features",
+            "pages": [
+              "guides/codespaces",
+              "guides/extensions",
+              "guides/api-access",
+              "guides/attestation"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/authentication",
+              "configuration/settings",
+              "configuration/aliases",
+              "configuration/environment-variables"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Command Reference",
+        "groups": [
+          {
+            "group": "Repository & Issues",
+            "pages": [
+              "commands/repo",
+              "commands/issue",
+              "commands/pr",
+              "commands/release",
+              "commands/label"
+            ]
+          },
+          {
+            "group": "Actions & Automation",
+            "pages": [
+              "commands/workflow",
+              "commands/run",
+              "commands/secret",
+              "commands/variable",
+              "commands/cache"
+            ]
+          },
+          {
+            "group": "Collaboration",
+            "pages": [
+              "commands/codespace",
+              "commands/project",
+              "commands/org",
+              "commands/gist",
+              "commands/search"
+            ]
+          },
+          {
+            "group": "Tools & Utilities",
+            "pages": [
+              "commands/auth",
+              "commands/api",
+              "commands/extension",
+              "commands/attestation",
+              "commands/config"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Pull request and issue management from the terminal",
+    "Repository creation, cloning, forking, and management",
+    "GitHub Actions workflow triggering and run monitoring",
+    "Codespaces creation and management",
+    "Extension system for adding custom commands",
+    "Direct GitHub API access via gh api",
+    "Artifact attestation verification for supply chain security",
+    "GitHub Copilot integration via the CLI",
+    "Alias support for custom command shortcuts",
+    "Multi-account and GitHub Enterprise Server support"
+  ],
+  "publicApiSurface": [
+    "gh auth login / logout / status / switch / token",
+    "gh repo create / clone / fork / view / edit / delete",
+    "gh pr create / list / view / merge / review / checkout / diff",
+    "gh issue create / list / view / edit / close / reopen",
+    "gh release create / list / view / upload / download / delete",
+    "gh workflow list / view / enable / disable / run",
+    "gh run list / view / watch / rerun / cancel / download",
+    "gh secret set / list / delete",
+    "gh variable set / list / delete",
+    "gh codespace create / list / ssh / code / delete",
+    "gh extension install / upgrade / remove / create / browse",
+    "gh api <endpoint> [--method] [--field] [--jq] [--template]",
+    "gh search repos / issues / prs / commits / code",
+    "gh gist create / list / view / edit / delete",
+    "gh attestation verify / download / inspect",
+    "gh config get / set / list",
+    "gh alias set / list / delete",
+    "gh copilot suggest / explain",
+    "gh project list / create / view / close / delete",
+    "gh org list / view"
+  ]
+}

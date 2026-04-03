@@ -1,0 +1,209 @@
+---
+title: "gh attestation"
+description: "Manage artifact attestations from the command line"
+---
+
+Work with Sigstore-based artifact attestations to verify the integrity and provenance of software artifacts produced by GitHub Actions workflows.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh attestation verify">
+    Verify the integrity and provenance of an artifact using its cryptographically signed attestations.
+
+    An attestation is a claim (a provenance statement) made by an actor (a GitHub Actions workflow) regarding a subject (an artifact). Verification validates:
+    - the identity of the actor that produced the attestation
+    - the expected attestation predicate type
+
+    By default, enforces the `https://slsa.dev/provenance/v1` predicate type. Use `--predicate-type` to verify other types.
+
+    At a minimum, provide either `--owner` or `--repo` (mutually exclusive, one is required). For strongest guarantees, also specify `--signer-workflow` or `--cert-identity`.
+
+    The artifact can be specified as:
+    - a file path
+    - a container image URI (`oci://<image-uri>`) — you must be authenticated with the registry
+
+    By default, attestations are fetched from the GitHub API. Use `--bundle` for offline verification or `--bundle-from-oci` to fetch from the OCI registry.
+
+    ```bash
+    gh attestation verify [<file-path> | oci://<image-uri>] [--owner | --repo] [flags]
+    ```
+
+    **General flags:**
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--owner` | `-o` | string | - | GitHub organization to scope attestation lookup by |
+    | `--repo` | `-R` | string | - | Repository in `<owner>/<repo>` format |
+    | `--bundle` | `-b` | string | - | Path to a bundle on disk (JSON file or JSON lines file with multiple bundles) |
+    | `--bundle-from-oci` | - | bool | `false` | Fetch the attestation bundle from the OCI registry (for OCI image artifacts) |
+    | `--digest-alg` | `-d` | string | `sha256` | Algorithm used to compute a digest of the artifact (`sha256` or `sha512`) |
+    | `--limit` | `-L` | int | `30` | Maximum number of attestations to fetch |
+    | `--hostname` | - | string | - | Configure host to use |
+    | `--no-public-good` | - | bool | `false` | Do not verify attestations signed with the Sigstore public good instance |
+    | `--custom-trusted-root` | - | string | - | Path to a `trusted_root.jsonl` file for offline verification |
+    | `--format` | - | string | - | Output format (e.g. `json`) |
+    | `--jq` | - | string | - | Filter JSON output using a jq expression |
+    | `--template` | - | string | - | Format JSON output using a Go template |
+
+    **Policy enforcement flags:**
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--predicate-type` | string | `https://slsa.dev/provenance/v1` | Enforce that the attestation predicate type matches this value |
+    | `--deny-self-hosted-runners` | bool | `false` | Fail verification for attestations generated on self-hosted runners |
+    | `--cert-identity` | string | - | Enforce that the certificate's SubjectAlternativeName matches exactly |
+    | `--cert-identity-regex` | string | - | Enforce that the certificate's SubjectAlternativeName matches a regex |
+    | `--cert-oidc-issuer` | string | `https://token.actions.githubusercontent.com` | Enforce that the OIDC token issuer matches this value |
+    | `--signer-repo` | string | - | Enforce that the signer workflow's repository matches `<owner>/<repo>` |
+    | `--signer-workflow` | string | - | Enforce that the signer workflow matches `[host/]<owner>/<repo>/<path>/<to>/<workflow>` |
+    | `--signer-digest` | string | - | Enforce that the digest associated with the signer workflow matches this value |
+    | `--source-ref` | string | - | Enforce that the git ref associated with the source repository matches this value |
+    | `--source-digest` | string | - | Enforce that the digest associated with the source repository matches this value |
+
+    > **Note:** `--cert-identity`, `--cert-identity-regex`, `--signer-repo`, and `--signer-workflow` are mutually exclusive.
+
+    **Examples:**
+
+    ```bash
+    # Verify an artifact linked with a repository
+    gh attestation verify example.bin --repo github/example
+
+    # Verify an artifact linked with an organization
+    gh attestation verify example.bin --owner github
+
+    # Verify and output the full result as JSON
+    gh attestation verify example.bin --owner github --format json
+
+    # Verify an OCI image using attestations stored on disk
+    gh attestation verify oci://<image-uri> --owner github --bundle sha256:foo.jsonl
+
+    # Verify an artifact signed with a reusable workflow
+    gh attestation verify example.bin --owner github --signer-repo actions/example
+
+    # Verify and filter the JSON output
+    gh attestation verify example.bin --repo github/example --format json --jq '.[].verificationResult.statement.predicateType'
+    ```
+  </Accordion>
+
+  <Accordion title="gh attestation download">
+    Download attestations associated with an artifact for offline use.
+
+    Attestations are written to a file in the current directory named after the artifact's digest (e.g., `sha256:1234.jsonl`). On Windows, colons are replaced with dashes (e.g., `sha256-1234.jsonl`).
+
+    Either `--owner` or `--repo` is required (mutually exclusive).
+
+    ```bash
+    gh attestation download [<file-path> | oci://<image-uri>] [--owner | --repo] [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--owner` | `-o` | string | - | GitHub organization to scope attestation lookup by |
+    | `--repo` | `-R` | string | - | Repository in `<owner>/<repo>` format |
+    | `--predicate-type` | - | string | - | Filter attestations by predicate type |
+    | `--digest-alg` | `-d` | string | `sha256` | Algorithm used to compute a digest of the artifact (`sha256` or `sha512`) |
+    | `--limit` | `-L` | int | `30` | Maximum number of attestations to fetch |
+    | `--hostname` | - | string | - | Configure host to use |
+
+    **Examples:**
+
+    ```bash
+    # Download attestations for a local artifact linked with an organization
+    gh attestation download example.bin -o github
+
+    # Download attestations for a local artifact linked with a repository
+    gh attestation download example.bin -R github/example
+
+    # Download attestations for an OCI image
+    gh attestation download oci://example.com/foo/bar:latest -o github
+
+    # Filter by predicate type before saving
+    gh attestation download example.bin -R github/example --predicate-type https://slsa.dev/provenance/v1
+    ```
+  </Accordion>
+
+  <Accordion title="gh attestation inspect">
+    Inspect a Sigstore bundle stored on disk. Accepts a `.json` or `.jsonl` file.
+
+    This command is hidden and intended for advanced use. It does **not** verify a bundle — use `gh attestation verify` for verification.
+
+    For each bundle, the command:
+    - Extracts the statement and predicate
+    - Provides a certificate summary (if present), indicating whether the cert was issued by GitHub or Sigstore PGI
+    - Checks the bundle's "authenticity" (verifies signatures against trusted materials without enforcing identity)
+
+    ```bash
+    gh attestation inspect <path-to-sigstore-bundle> [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--hostname` | string | - | Configure host to use |
+    | `--format` | string | - | Output format (e.g. `json`) |
+    | `--jq` | string | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Examples:**
+
+    ```bash
+    # Inspect a bundle and print a condensed table
+    gh attestation inspect bundle.json
+
+    # Inspect a bundle and print the full results as JSON
+    gh attestation inspect bundle.jsonl --format=json
+    ```
+  </Accordion>
+
+  <Accordion title="gh attestation trusted-root">
+    Output the contents of a `trusted_root.jsonl` file, primarily for use with offline verification via `gh attestation verify --custom-trusted-root`.
+
+    When called without flags, outputs trusted root content covering both the Sigstore Public Good Instance and GitHub's Sigstore instance.
+
+    Use `--tuf-url` and `--tuf-root` together to fetch from a custom TUF repository. These two flags must be used together.
+
+    ```bash
+    gh attestation trusted-root [--tuf-url <url> --tuf-root <file-path>] [--verify-only] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--tuf-url` | string | - | URL to the TUF repository mirror |
+    | `--tuf-root` | string | - | Path to the TUF `root.json` file on disk |
+    | `--verify-only` | bool | `false` | Verify the local TUF repository without outputting `trusted_root.jsonl` contents |
+    | `--hostname` | string | - | Configure host to use |
+
+    > **Note:** `--tuf-url` and `--tuf-root` must be used together.
+
+    **Examples:**
+
+    ```bash
+    # Get a trusted_root.jsonl for both Sigstore Public Good and GitHub's instance
+    gh attestation trusted-root
+
+    # Save to a file for offline verification
+    gh attestation trusted-root > trusted_root.jsonl
+
+    # Verify the integrity of a custom TUF repository
+    gh attestation trusted-root --tuf-url https://my-tuf-mirror.example.com --tuf-root root.json --verify-only
+
+    # Use for offline verification
+    gh attestation verify example.bin --owner github --custom-trusted-root trusted_root.jsonl
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Understanding Attestations
+
+An attestation links an artifact (identified by its digest) to the workflow that produced it, signed by Sigstore. The verification process validates:
+
+1. **Artifact identity**: the digest of the file or OCI image
+2. **Actor identity**: the GitHub organization or repository the artifact is linked with
+3. **Signer identity**: the specific workflow that generated the attestation (validated via certificate SAN and OIDC issuer fields)
+4. **Predicate type**: the nature of the attestation claim (default: SLSA Provenance v1)
+
+The `--format=json` output includes:
+- `attestation`: the raw Sigstore bundle
+- `verificationResult.signature.certificate`: parsed X.509 certificate (tamper-evident — comes from the OIDC token)
+- `verificationResult.verifiedTimestamps`: signed timestamps from a transparency log or TSA (tamper-evident)
+- `verificationResult.statement.predicate`: user-controllable metadata — verify carefully

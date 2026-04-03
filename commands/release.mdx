@@ -1,0 +1,180 @@
+---
+title: "gh release"
+description: "Manage GitHub releases from the command line"
+---
+
+Work with GitHub Releases, including creating, listing, viewing, editing, uploading assets, downloading, and deleting releases.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh release create">
+    Create a new GitHub Release for a repository. Runs interactively if no tag is provided. Asset files may be listed as arguments to upload.
+
+    ```bash
+    gh release create [<tag>] [<filename>... | <pattern>...] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-d, --draft` | bool | false | Save the release as a draft instead of publishing it |
+    | `-p, --prerelease` | bool | false | Mark the release as a prerelease |
+    | `--target` | string | - | Target branch or full commit SHA (default: main branch) |
+    | `-t, --title` | string | - | Release title |
+    | `-n, --notes` | string | - | Release notes |
+    | `-F, --notes-file` | file | - | Read release notes from file (use `-` to read from standard input) |
+    | `--discussion-category` | string | - | Start a discussion in the specified category |
+    | `--generate-notes` | bool | false | Automatically generate title and notes via GitHub Release Notes API |
+    | `--notes-start-tag` | string | - | Tag to use as the starting point for generating release notes |
+    | `--latest` | bool | - | Mark this release as "Latest" (default: automatic based on date and version) |
+    | `--verify-tag` | bool | false | Abort in case the git tag doesn't already exist in the remote repository |
+    | `--notes-from-tag` | bool | false | Fetch notes from the tag annotation or message of commit associated with tag |
+    | `--fail-on-no-commits` | bool | false | Fail if there are no commits since the last release |
+
+    **Example:**
+    ```bash
+    gh release create v1.2.3 --notes "bugfix release"
+    gh release create v1.2.3 --generate-notes
+    gh release create v1.2.3 --draft --title "Release v1.2.3" -F release-notes.md
+    gh release create v1.2.3 ./dist/*.tgz
+    gh release create v1.2.3 --discussion-category "General"
+    ```
+  </Accordion>
+
+  <Accordion title="gh release list">
+    List releases in a repository.
+
+    ```bash
+    gh release list [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-L, --limit` | int | 30 | Maximum number of items to fetch |
+    | `--exclude-drafts` | bool | false | Exclude draft releases |
+    | `--exclude-pre-releases` | bool | false | Exclude pre-releases |
+    | `-O, --order` | string | `desc` | Order of releases returned (`asc`, `desc`) |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq` | expression | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh release list
+    gh release list --exclude-drafts --exclude-pre-releases
+    gh release list --order asc --limit 10
+    ```
+  </Accordion>
+
+  <Accordion title="gh release view">
+    View information about a GitHub Release. Without an explicit tag, shows the latest release.
+
+    ```bash
+    gh release view [<tag>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-w, --web` | bool | false | Open the release in the browser |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq` | expression | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh release view
+    gh release view v1.2.3
+    gh release view v1.2.3 --web
+    ```
+  </Accordion>
+
+  <Accordion title="gh release upload">
+    Upload asset files to a GitHub Release. To define a display label for an asset, append text starting with `#` after the file name.
+
+    ```bash
+    gh release upload <tag> <files>... [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--clobber` | bool | false | Delete and re-upload existing assets of the same name |
+
+    **Example:**
+    ```bash
+    gh release upload v1.2.3 ./dist/app.zip
+    gh release upload v1.2.3 './dist/app.zip#My App' --clobber
+    ```
+  </Accordion>
+
+  <Accordion title="gh release download">
+    Download assets from a GitHub release. Without an explicit tag, downloads from the latest release (requires `--pattern` or `--archive`).
+
+    ```bash
+    gh release download [<tag>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-O, --output` | file | - | The file to write a single asset to (use `-` to write to standard output) |
+    | `-D, --dir` | string | `.` | The directory to download files into |
+    | `-p, --pattern` | strings | - | Download only assets that match a glob pattern |
+    | `-A, --archive` | string | - | Download the source code archive in the specified format (`zip` or `tar.gz`) |
+    | `--clobber` | bool | false | Overwrite existing files of the same name |
+    | `--skip-existing` | bool | false | Skip downloading when files of the same name exist |
+
+    **Example:**
+    ```bash
+    gh release download v1.2.3
+    gh release download --pattern '*.deb'
+    gh release download -p '*.deb' -p '*.rpm'
+    gh release download v1.2.3 --archive=zip
+    ```
+  </Accordion>
+
+  <Accordion title="gh release delete">
+    Delete a GitHub release by tag name.
+
+    ```bash
+    gh release delete <tag> [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-y, --yes` | bool | false | Skip the confirmation prompt |
+    | `--cleanup-tag` | bool | false | Delete the specified tag in addition to its release |
+
+    **Example:**
+    ```bash
+    gh release delete v1.2.3 --yes
+    gh release delete v1.2.3 --cleanup-tag
+    ```
+  </Accordion>
+
+  <Accordion title="gh release edit">
+    Edit an existing GitHub Release. At least one flag is required.
+
+    ```bash
+    gh release edit <tag> [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--draft` | bool | - | Save the release as a draft instead of publishing it |
+    | `--prerelease` | bool | - | Mark the release as a prerelease |
+    | `--latest` | bool | - | Explicitly mark the release as "Latest" |
+    | `-n, --notes` | string | - | Release notes |
+    | `-t, --title` | string | - | Release title |
+    | `--discussion-category` | string | - | Start a discussion in the specified category when publishing a draft |
+    | `--target` | string | - | Target branch or full commit SHA (default: main branch) |
+    | `--tag` | string | - | The name of the tag |
+    | `-F, --notes-file` | file | - | Read release notes from file (use `-` to read from standard input) |
+    | `--verify-tag` | bool | false | Abort in case the git tag doesn't already exist in the remote repository |
+
+    **Example:**
+    ```bash
+    gh release edit v1.0 --draft=false
+    gh release edit v1.0 --notes-file /path/to/release_notes.md
+    gh release edit v1.0 --title "Release v1.0" --prerelease=false
+    ```
+  </Accordion>
+</AccordionGroup>

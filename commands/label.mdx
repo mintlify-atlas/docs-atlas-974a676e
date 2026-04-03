@@ -1,0 +1,113 @@
+---
+title: "gh label"
+description: "Manage GitHub repository labels from the command line"
+---
+
+Work with GitHub repository labels, including creating, listing, editing, deleting, and cloning labels between repositories.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh label create">
+    Create a new label on GitHub, or update an existing one with `--force`. A random color is chosen if `--color` is not provided. The color must be a 6-character hex value.
+
+    ```bash
+    gh label create <name> [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-d, --description` | string | - | Description of the label |
+    | `-c, --color` | string | - | Color of the label (6-character hex value) |
+    | `-f, --force` | bool | false | Update the label color and description if label already exists |
+
+    **Example:**
+    ```bash
+    gh label create bug --description "Something isn't working" --color E99695
+    gh label create "help wanted" --force
+    ```
+  </Accordion>
+
+  <Accordion title="gh label list">
+    Display labels in a GitHub repository.
+
+    ```bash
+    gh label list [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-w, --web` | bool | false | List labels in the web browser |
+    | `-L, --limit` | int | 30 | Maximum number of labels to fetch |
+    | `-S, --search` | string | - | Search label names and descriptions |
+    | `--order` | string | `asc` | Order of labels returned (`asc`, `desc`) |
+    | `--sort` | string | `created` | Sort fetched labels (`created`, `name`) |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq` | expression | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh label list
+    gh label list --sort name
+    gh label list --search bug
+    gh label list --web
+    ```
+  </Accordion>
+
+  <Accordion title="gh label delete">
+    Delete a label from a repository.
+
+    ```bash
+    gh label delete <name> [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--yes` | bool | false | Confirm deletion without prompting |
+
+    **Example:**
+    ```bash
+    gh label delete bug --yes
+    ```
+  </Accordion>
+
+  <Accordion title="gh label edit">
+    Update a label on GitHub. A label can be renamed using `--name`. The color must be a 6-character hex value. At least one of `--color`, `--description`, or `--name` is required.
+
+    ```bash
+    gh label edit <name> [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-d, --description` | string | - | Description of the label |
+    | `-c, --color` | string | - | Color of the label (6-character hex value) |
+    | `-n, --name` | string | - | New name of the label |
+
+    **Example:**
+    ```bash
+    gh label edit bug --color FF0000
+    gh label edit bug --name big-bug --description "Bigger than normal bug"
+    ```
+  </Accordion>
+
+  <Accordion title="gh label clone">
+    Clones labels from a source repository to a destination repository on GitHub. By default, the destination is the current repository. Labels that already exist in the destination are skipped (unless `--force` is used).
+
+    ```bash
+    gh label clone <source-repository> [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-f, --force` | bool | false | Overwrite labels in the destination repository |
+
+    **Example:**
+    ```bash
+    gh label clone cli/cli
+    gh label clone cli/cli --force
+    gh label clone cli/cli --repo octocat/cli
+    ```
+  </Accordion>
+</AccordionGroup>

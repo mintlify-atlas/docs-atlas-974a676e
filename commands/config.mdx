@@ -1,0 +1,155 @@
+---
+title: "gh config"
+description: "Manage gh configuration settings from the command line"
+---
+
+Read and write configuration settings for the GitHub CLI. Settings are stored in a configuration file on disk and can be scoped globally or per GitHub host.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh config get">
+    Print the value of a given configuration key.
+
+    ```bash
+    gh config get <key> [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--host` | `-h` | string | - | Get per-host setting |
+
+    **Examples:**
+
+    ```bash
+    # Get the globally configured git protocol
+    gh config get git_protocol
+
+    # Get the git protocol for a specific host
+    gh config get git_protocol --host github.com
+    ```
+  </Accordion>
+
+  <Accordion title="gh config set">
+    Update configuration with a value for the given key.
+
+    Unknown keys produce a warning but do not fail. Invalid values for keys with restricted allowed values return an error.
+
+    ```bash
+    gh config set <key> <value> [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--host` | `-h` | string | - | Set per-host setting |
+
+    **Examples:**
+
+    ```bash
+    gh config set editor vim
+    gh config set editor "code --wait"
+    gh config set git_protocol ssh --host github.com
+    gh config set prompt disabled
+    ```
+  </Accordion>
+
+  <Accordion title="gh config list">
+    Print a list of all configuration keys and their current values.
+
+    Alias: `ls`
+
+    ```bash
+    gh config list [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--host` | `-h` | string | - | Get per-host configuration |
+
+    **Examples:**
+
+    ```bash
+    # List all configuration key-value pairs
+    gh config list
+
+    # List configuration for a specific host
+    gh config list --host github.com
+    ```
+  </Accordion>
+
+  <Accordion title="gh config clear-cache">
+    Clear the local GitHub CLI HTTP response cache.
+
+    ```bash
+    gh config clear-cache
+    ```
+
+    No flags.
+
+    **Examples:**
+
+    ```bash
+    gh config clear-cache
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Configurable Keys
+
+The following keys are recognized by `gh config set` and `gh config get`:
+
+| Key | Default | Allowed Values | Description |
+|-----|---------|----------------|-------------|
+| `git_protocol` | `https` | `https`, `ssh` | The protocol to use for git clone and push operations |
+| `editor` | _(system default)_ | any string | The text editor program to use for authoring text (e.g., issues, PRs) |
+| `prompt` | `enabled` | `enabled`, `disabled` | Toggle interactive prompting in the terminal |
+| `prefer_editor_prompt` | `disabled` | `enabled`, `disabled` | Toggle preference for editor-based interactive prompting |
+| `pager` | _(system default)_ | any string | The terminal pager program to send output to (e.g. `less`). Set to `cat` to disable. |
+| `http_unix_socket` | _(none)_ | any path | Path to a Unix socket through which to make HTTP connections |
+| `browser` | _(system default)_ | any string | The web browser to use for opening URLs |
+| `color_labels` | `disabled` | `enabled`, `disabled` | Display labels using their RGB hex color codes in truecolor terminals |
+| `accessible_colors` | `disabled` | `enabled`, `disabled` | Use customizable 4-bit accessible colors |
+| `accessible_prompter` | `disabled` | `enabled`, `disabled` | Use an accessible prompter (for screen readers and assistive tools) |
+| `spinner` | `enabled` | `enabled`, `disabled` | Use an animated spinner as a progress indicator; disabled uses a textual indicator |
+
+### Host-scoped vs. global settings
+
+Most keys can be set globally or scoped to a specific host using `--host`:
+
+```bash
+# Set globally
+gh config set git_protocol ssh
+
+# Set only for a specific host
+gh config set git_protocol https --host github.com
+```
+
+> **Note:** `prompt` and `prefer_editor_prompt` are global-only settings and cannot be overridden per hostname.
+
+## Examples
+
+```bash
+# Use VS Code as the editor
+gh config set editor "code --wait"
+
+# Switch to SSH for git operations on GitHub.com
+gh config set git_protocol ssh --host github.com
+
+# Disable interactive prompts (useful for scripts)
+gh config set prompt disabled
+
+# Use a custom pager
+gh config set pager "less -FX"
+
+# Route HTTP traffic through a Unix socket
+gh config set http_unix_socket /var/run/proxy.sock
+
+# Check what browser gh is using
+gh config get browser
+
+# List all current settings
+gh config list
+
+# Clear the HTTP cache
+gh config clear-cache
+```

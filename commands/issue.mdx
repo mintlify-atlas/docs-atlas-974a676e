@@ -1,0 +1,312 @@
+---
+title: "gh issue"
+description: "Manage GitHub issues from the command line"
+---
+
+Work with GitHub issues, including creating, listing, viewing, editing, and managing issue state, comments, labels, and more.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh issue create">
+    Create a new issue on GitHub. Runs interactively if `--title` and `--body` are not provided.
+
+    ```bash
+    gh issue create [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-t, --title` | string | - | Supply a title. Will prompt for one otherwise. |
+    | `-b, --body` | string | - | Supply a body. Will prompt for one otherwise. |
+    | `-F, --body-file` | file | - | Read body text from file (use `-` to read from standard input) |
+    | `-e, --editor` | bool | false | Skip prompts and open the text editor to write the title and body |
+    | `-w, --web` | bool | false | Open the browser to create an issue |
+    | `-a, --assignee` | strings | - | Assign people by their login. Use `@me` to self-assign. |
+    | `-l, --label` | strings | - | Add labels by name |
+    | `-p, --project` | strings | - | Add the issue to projects by title |
+    | `-m, --milestone` | string | - | Add the issue to a milestone by name |
+    | `--recover` | string | - | Recover input from a failed run of create |
+    | `-T, --template` | string | - | Template name to use as starting body text |
+
+    **Example:**
+    ```bash
+    gh issue create --title "I found a bug" --body "Nothing works"
+    gh issue create --label "bug,help wanted" --assignee "@me"
+    gh issue create --template "Bug Report"
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue list">
+    List issues in a GitHub repository. By default, only open issues are shown.
+
+    ```bash
+    gh issue list [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-w, --web` | bool | false | List issues in the web browser |
+    | `-a, --assignee` | string | - | Filter by assignee |
+    | `-l, --label` | strings | - | Filter by label |
+    | `-s, --state` | string | `open` | Filter by state (`open`, `closed`, `all`) |
+    | `-L, --limit` | int | 30 | Maximum number of issues to fetch |
+    | `-A, --author` | string | - | Filter by author |
+    | `--app` | string | - | Filter by GitHub App author |
+    | `--mention` | string | - | Filter by mention |
+    | `-m, --milestone` | string | - | Filter by milestone number or title |
+    | `-S, --search` | string | - | Search issues with query |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq` | expression | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh issue list --label "bug" --label "help wanted"
+    gh issue list --author monalisa --state closed
+    gh issue list --search "error no:assignee sort:created-asc"
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue view">
+    Display the title, body, and other information about an issue.
+
+    ```bash
+    gh issue view {<number> | <url>} [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-w, --web` | bool | false | Open an issue in the browser |
+    | `-c, --comments` | bool | false | View issue comments |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq` | expression | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh issue view 123
+    gh issue view 123 --comments
+    gh issue view 123 --web
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue edit">
+    Edit one or more issues within the same repository. Runs interactively if no edit flags are provided (single issue only).
+
+    ```bash
+    gh issue edit {<numbers> | <urls>} [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-t, --title` | string | - | Set the new title |
+    | `-b, --body` | string | - | Set the new body |
+    | `-F, --body-file` | file | - | Read body text from file (use `-` to read from standard input) |
+    | `--add-assignee` | strings | - | Add assigned users by their login. Use `@me` or `@copilot`. |
+    | `--remove-assignee` | strings | - | Remove assigned users by their login. Use `@me` or `@copilot`. |
+    | `--add-label` | strings | - | Add labels by name |
+    | `--remove-label` | strings | - | Remove labels by name |
+    | `--add-project` | strings | - | Add the issue to projects by title |
+    | `--remove-project` | strings | - | Remove the issue from projects by title |
+    | `-m, --milestone` | string | - | Edit the milestone the issue belongs to by name |
+    | `--remove-milestone` | bool | false | Remove the milestone association from the issue |
+
+    **Example:**
+    ```bash
+    gh issue edit 23 --title "I found a bug" --body "Nothing works"
+    gh issue edit 23 --add-label "bug,help wanted" --remove-label "core"
+    gh issue edit 23 34 --add-label "help wanted"
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue close">
+    Close an issue on GitHub.
+
+    ```bash
+    gh issue close {<number> | <url>} [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-c, --comment` | string | - | Leave a closing comment |
+    | `-r, --reason` | string | - | Reason for closing (`completed`, `not planned`, `duplicate`) |
+    | `--duplicate-of` | string | - | Mark as duplicate of another issue by number or URL |
+
+    **Example:**
+    ```bash
+    gh issue close 123
+    gh issue close 123 --comment "Closing this issue"
+    gh issue close 123 --reason "not planned"
+    gh issue close 123 --duplicate-of 456
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue reopen">
+    Reopen a closed issue.
+
+    ```bash
+    gh issue reopen {<number> | <url>} [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-c, --comment` | string | - | Add a reopening comment |
+
+    **Example:**
+    ```bash
+    gh issue reopen 123
+    gh issue reopen 123 --comment "Reopening after further investigation"
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue comment">
+    Add a comment to a GitHub issue. Prompts interactively if body flags are not provided.
+
+    ```bash
+    gh issue comment {<number> | <url>} [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-b, --body` | string | - | The comment body text |
+    | `-F, --body-file` | file | - | Read body text from file (use `-` to read from standard input) |
+    | `-e, --editor` | bool | false | Skip prompts and open the text editor to write the body |
+    | `-w, --web` | bool | false | Open the web browser to write the comment |
+    | `--edit-last` | bool | false | Edit the last comment of the current user |
+    | `--delete-last` | bool | false | Delete the last comment of the current user |
+    | `--yes` | bool | false | Skip the delete confirmation prompt when `--delete-last` is provided |
+    | `--create-if-none` | bool | false | Create a new comment if no comments are found (use with `--edit-last`) |
+
+    **Example:**
+    ```bash
+    gh issue comment 12 --body "Hi from GitHub CLI"
+    gh issue comment 12 --edit-last
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue delete">
+    Permanently delete an issue. Deleted issues cannot be recovered.
+
+    ```bash
+    gh issue delete {<number> | <url>} [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--yes` | bool | false | Confirm deletion without prompting |
+
+    **Example:**
+    ```bash
+    gh issue delete 123 --yes
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue develop">
+    Manage linked branches for an issue. Creates a new branch linked to the issue, or lists existing linked branches.
+
+    ```bash
+    gh issue develop {<number> | <url>} [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--branch-repo` | string | - | Name or URL of the repository where you want to create your new branch |
+    | `-b, --base` | string | - | Name of the remote branch you want to make your new branch from |
+    | `-c, --checkout` | bool | false | Checkout the branch after creating it |
+    | `-l, --list` | bool | false | List linked branches for the issue |
+    | `-n, --name` | string | - | Name of the branch to create |
+
+    **Example:**
+    ```bash
+    gh issue develop --list 123
+    gh issue develop 123 --base my-feature
+    gh issue develop 123 --checkout
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue lock">
+    Lock an issue conversation.
+
+    ```bash
+    gh issue lock {<number> | <url>} [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `-r, --reason` | string | - | Optional reason for locking (`off_topic`, `resolved`, `spam`, `too_heated`) |
+
+    **Example:**
+    ```bash
+    gh issue lock 123
+    gh issue lock 123 --reason spam
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue pin">
+    Pin an issue to a repository. The issue can be specified by number or URL.
+
+    ```bash
+    gh issue pin {<number> | <url>}
+    ```
+
+    No additional flags.
+
+    **Example:**
+    ```bash
+    gh issue pin 23
+    gh issue pin https://github.com/owner/repo/issues/23
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue unpin">
+    Unpin an issue from a repository. The issue can be specified by number or URL.
+
+    ```bash
+    gh issue unpin {<number> | <url>}
+    ```
+
+    No additional flags.
+
+    **Example:**
+    ```bash
+    gh issue unpin 23
+    gh issue unpin https://github.com/owner/repo/issues/23
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue transfer">
+    Transfer an issue to another repository.
+
+    ```bash
+    gh issue transfer {<number> | <url>} <destination-repo>
+    ```
+
+    No additional flags. Both issue reference and destination repository are required positional arguments.
+
+    **Example:**
+    ```bash
+    gh issue transfer 123 owner/other-repo
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue status">
+    Show status of relevant issues: those assigned to you, mentioning you, or opened by you.
+
+    ```bash
+    gh issue status [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq` | expression | - | Filter JSON output using a jq expression |
+    | `--template` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh issue status
+    gh issue status --json createdBy,assigned,mentioned
+    ```
+  </Accordion>
+</AccordionGroup>

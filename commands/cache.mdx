@@ -1,0 +1,98 @@
+---
+title: "gh cache"
+description: "Manage GitHub Actions caches from the command line"
+---
+
+List and delete GitHub Actions caches stored for a repository.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh cache list">
+    List GitHub Actions caches for a repository. Supports filtering by key prefix or ref, and sorting/ordering results.
+
+    ```bash
+    gh cache list [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--limit` | `-L` | int | `30` | Maximum number of caches to fetch |
+    | `--order` | `-O` | string | `desc` | Order of caches returned: `asc` or `desc` |
+    | `--sort` | `-S` | string | `last_accessed_at` | Sort fetched caches by: `created_at`, `last_accessed_at`, or `size_in_bytes` |
+    | `--key` | `-k` | string | - | Filter by cache key prefix |
+    | `--ref` | `-r` | string | - | Filter by ref, formatted as `refs/heads/<branch name>` or `refs/pull/<number>/merge` |
+    | `--json` | | string | - | Output JSON with specified fields |
+    | `--jq` | `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template` | `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    # List caches for the current repository
+    gh cache list
+
+    # List caches for a specific repository
+    gh cache list --repo cli/cli
+
+    # List caches sorted by least recently accessed
+    gh cache list --sort last_accessed_at --order asc
+
+    # Filter caches by key prefix
+    gh cache list --key key-prefix
+
+    # Filter caches for a specific branch
+    gh cache list --ref refs/heads/my-branch
+
+    # Filter caches for a specific pull request
+    gh cache list --ref refs/pull/123/merge
+    ```
+  </Accordion>
+
+  <Accordion title="gh cache delete">
+    Delete GitHub Actions caches by ID, key, or delete all caches at once. Deletion requires the `repo` scope.
+
+    A cache key does not necessarily map to a single cache entry; multiple entries with the same key but different IDs may exist. Deleting by key removes all matching entries.
+
+    ```bash
+    gh cache delete [<cache-id> | <cache-key> | --all] [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--all` | `-a` | bool | `false` | Delete all caches; can be combined with `--ref` to delete all caches for a specific ref |
+    | `--ref` | `-r` | string | - | Delete by cache key and ref, formatted as `refs/heads/<branch name>` or `refs/pull/<number>/merge` |
+    | `--succeed-on-no-caches` | | bool | `false` | Return exit code 0 if no caches found (must be used with `--all`) |
+
+    **Mutual exclusions:**
+    - A cache id/key argument and `--all` are mutually exclusive
+    - `--succeed-on-no-caches` requires `--all`
+    - `--ref` cannot be used with a cache ID (only with cache key or `--all`)
+
+    **Example:**
+    ```bash
+    # Delete a cache by ID
+    gh cache delete 1234
+
+    # Delete a cache by key
+    gh cache delete cache-key
+
+    # Delete a cache by ID in a specific repo
+    gh cache delete 1234 --repo cli/cli
+
+    # Delete a cache by key scoped to a branch ref
+    gh cache delete cache-key --ref refs/heads/feature-branch
+
+    # Delete a cache by key scoped to a PR ref
+    gh cache delete cache-key --ref refs/pull/123/merge
+
+    # Delete all caches (exit code 1 if no caches found)
+    gh cache delete --all
+
+    # Delete all caches for a specific ref
+    gh cache delete --all --ref refs/pull/123/merge
+
+    # Delete all caches (exit code 0 if no caches found)
+    gh cache delete --all --succeed-on-no-caches
+    ```
+  </Accordion>
+</AccordionGroup>

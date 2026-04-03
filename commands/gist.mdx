@@ -1,0 +1,171 @@
+---
+title: "gh gist"
+description: "Manage GitHub Gists from the command line"
+---
+
+Create, view, edit, and delete GitHub Gists — shareable snippets of code or text.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh gist create">
+    Create a new GitHub gist with given contents. Gists can be created from one or multiple files. Pass `-` as filename to read from standard input. By default, gists are secret; use `--public` to make them publicly listed.
+
+    ```bash
+    gh gist create [<filename>... | <pattern>... | -] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--desc`, `-d` | string | - | A description for this gist |
+    | `--public`, `-p` | bool | `false` | List the gist publicly (default is secret) |
+    | `--filename`, `-f` | string | - | Provide a filename to be used when reading from standard input |
+    | `--web`, `-w` | bool | `false` | Open the web browser with the created gist |
+
+    **Example:**
+    ```bash
+    # Publish file 'hello.py' as a public gist
+    gh gist create --public hello.py
+
+    # Create a gist with a description
+    gh gist create hello.py -d "my Hello-World program in Python"
+
+    # Create a gist containing several files
+    gh gist create hello.py world.py cool.txt
+
+    # Read from standard input to create a gist
+    gh gist create -
+
+    # Create a gist from output piped from another command
+    cat cool.txt | gh gist create
+    ```
+  </Accordion>
+
+  <Accordion title="gh gist list">
+    List gists from your user account. Supports filtering by visibility and by regular expression.
+
+    ```bash
+    gh gist list [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--limit`, `-L` | int | `10` | Maximum number of gists to fetch |
+    | `--public` | bool | `false` | Show only public gists |
+    | `--secret` | bool | `false` | Show only secret gists |
+    | `--filter` | string | - | Filter gists using a regular expression (matches description, filenames, and content) |
+    | `--include-content` | bool | `false` | Include gists' file content when filtering (slower, uses more rate limit) |
+
+    **Example:**
+    ```bash
+    # List all secret gists from your user account
+    gh gist list --secret
+
+    # Find all gists mentioning "octo" anywhere
+    gh gist list --filter octo --include-content
+    ```
+  </Accordion>
+
+  <Accordion title="gh gist view">
+    View a gist or select from recent gists interactively.
+
+    ```bash
+    gh gist view [<id> | <url>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--raw`, `-r` | bool | `false` | Print raw instead of rendered gist contents |
+    | `--web`, `-w` | bool | `false` | Open gist in the browser |
+    | `--files` | bool | `false` | List file names from the gist |
+    | `--filename`, `-f` | string | - | Display a single file from the gist |
+
+    **Example:**
+    ```bash
+    gh gist view 1234567890abcdef1234567890abcdef
+    gh gist view 1234567890abcdef --filename hello.py
+    gh gist view --web
+    ```
+  </Accordion>
+
+  <Accordion title="gh gist edit">
+    Edit one of your gists. Opens the gist file in your default editor. You can also add or remove files, change the description, or replace file contents from a local file.
+
+    ```bash
+    gh gist edit {<id> | <url>} [<filename>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--add`, `-a` | string | - | Add a new file to the gist |
+    | `--desc`, `-d` | string | - | New description for the gist |
+    | `--filename`, `-f` | string | - | Select a specific file to edit |
+    | `--remove`, `-r` | string | - | Remove a file from the gist |
+
+    > `--add` and `--remove` are mutually exclusive. `--remove` and `--filename` are mutually exclusive.
+
+    **Example:**
+    ```bash
+    # Edit a gist file in the default editor
+    gh gist edit 1234567890abcdef1234567890abcdef
+
+    # Edit a specific file in the gist
+    gh gist edit 1234567890abcdef --filename hello.py
+
+    # Add a new file to the gist
+    gh gist edit 1234567890abcdef --add newfile.py
+
+    # Change the description of the gist
+    gh gist edit 1234567890abcdef --desc "new description"
+
+    # Remove a file from the gist
+    gh gist edit 1234567890abcdef --remove hello.py
+    ```
+  </Accordion>
+
+  <Accordion title="gh gist delete">
+    Delete a GitHub gist. Prompts for confirmation unless `--yes` is passed or a gist ID/URL is provided non-interactively.
+
+    ```bash
+    gh gist delete {<id> | <url>} [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--yes` | bool | `false` | Confirm deletion without prompting |
+
+    **Example:**
+    ```bash
+    # Delete a gist interactively
+    gh gist delete
+
+    # Delete a gist non-interactively
+    gh gist delete 1234
+    ```
+  </Accordion>
+
+  <Accordion title="gh gist clone">
+    Clone a GitHub gist locally. Accepts a gist ID or URL. Additional `git clone` flags can be passed after `--`.
+
+    ```bash
+    gh gist clone <gist> [<directory>] [-- <gitflags>...]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+
+    > This subcommand has no custom flags. All flags after `--` are passed directly to `git clone`.
+
+    **Example:**
+    ```bash
+    # Clone by gist ID
+    gh gist clone 5b0e0062eb8e9654adad7bb1d81cc75f
+
+    # Clone by URL
+    gh gist clone https://gist.github.com/OWNER/5b0e0062eb8e9654adad7bb1d81cc75f
+
+    # Pass extra git clone flags
+    gh gist clone 5b0e0062eb8e9654adad7bb1d81cc75f -- --depth 1
+    ```
+  </Accordion>
+</AccordionGroup>

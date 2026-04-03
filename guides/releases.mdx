@@ -1,0 +1,308 @@
+---
+title: "Releases"
+description: "Create, manage, and download GitHub releases using the GitHub CLI."
+---
+
+The `gh release` command lets you manage GitHub releases from your terminal — publishing versioned releases, uploading assets, and downloading release artifacts.
+
+## Subcommands
+
+| Subcommand | Description |
+|---|---|
+| `create` | Create a new release |
+| `list` | List releases in a repository |
+| `view` | Display information about a release |
+| `upload` | Upload assets to a release |
+| `download` | Download release assets |
+| `delete` | Delete a release |
+| `edit` | Edit a release |
+
+---
+
+## Create a release
+
+```bash
+gh release create [<tag>] [<filename>... | <pattern>...] [flags]
+```
+
+Run `gh release create` with no arguments to create a release interactively. Provide a tag name to create non-interactively.
+
+If the specified git tag does not yet exist in the remote repository, one is automatically created from the latest state of the default branch. Use `--target` to point to a different branch or commit.
+
+To add a display label to an asset file, append `#<label>` after the filename: `./dist/app.zip#My App`.
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--title <text>` | `-t` | Release title |
+| `--notes <text>` | `-n` | Release notes |
+| `--notes-file <file>` | `-F` | Read release notes from a file (use `-` for stdin) |
+| `--draft` | `-d` | Save the release as a draft instead of publishing it |
+| `--prerelease` | `-p` | Mark the release as a prerelease |
+| `--target <branch/SHA>` | | Target branch or full commit SHA (default: main branch) |
+| `--generate-notes` | | Automatically generate title and notes via the GitHub Release Notes API |
+| `--notes-from-tag` | | Fetch notes from the tag annotation or message of the commit associated with the tag |
+| `--notes-start-tag <tag>` | | Tag to use as the starting point for generating release notes |
+| `--latest` | | Mark this release as "Latest". Use `--latest=false` to explicitly not set as latest |
+| `--discussion-category <name>` | | Start a discussion in the specified category |
+| `--verify-tag` | | Abort if the git tag doesn't already exist in the remote repository |
+| `--fail-on-no-commits` | | Fail if there are no commits since the last release |
+
+<Note>
+`--notes-from-tag` cannot be used together with `--generate-notes` or `--notes-start-tag`. Discussions for draft releases are not supported.
+</Note>
+
+### Examples
+
+<CodeGroup>
+
+```bash Interactive create
+gh release create
+```
+
+```bash Specific tag interactive
+gh release create v1.2.3
+```
+
+```bash Non-interactive with notes
+gh release create v1.2.3 --notes "bugfix release"
+```
+
+```bash Auto-generated notes
+gh release create v1.2.3 --generate-notes
+```
+
+```bash Notes from a file
+gh release create v1.2.3 --notes-file release-notes.md
+```
+
+```bash From annotated tag
+gh release create v1.2.3 --notes-from-tag
+```
+
+```bash Draft prerelease
+gh release create v1.2.3-beta --draft --prerelease --title "Beta release"
+```
+
+```bash With asset files
+gh release create v1.2.3 ./dist/*.tgz
+```
+
+```bash Asset with display label
+gh release create v1.2.3 '/path/to/app.zip#My App (Linux x64)'
+```
+
+```bash With discussion
+gh release create v1.2.3 --generate-notes --discussion-category "General"
+```
+
+```bash Only if new commits exist
+gh release create v1.2.3 --notes "patch release" --fail-on-no-commits
+```
+
+</CodeGroup>
+
+---
+
+## Download release assets
+
+```bash
+gh release download [<tag>] [flags]
+```
+
+Without an explicit tag name, assets are downloaded from the latest release. In that case, `--pattern` or `--archive` is required.
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--pattern <glob>` | `-p` | Download only assets that match a glob pattern |
+| `--archive <format>` | `-A` | Download the source code archive in the specified format (`zip` or `tar.gz`) |
+| `--dir <directory>` | `-D` | The directory to download files into (default: `.`) |
+| `--output <file>` | `-O` | The file to write a single asset to (use `-` to write to stdout) |
+| `--clobber` | | Overwrite existing files of the same name |
+| `--skip-existing` | | Skip downloading when files of the same name exist |
+
+<Warning>
+`--pattern` and `--archive` are mutually exclusive. `--dir` and `--output` are also mutually exclusive.
+</Warning>
+
+### Examples
+
+```bash
+# Download all assets from a specific release
+gh release download v1.2.3
+
+# Download only Debian packages from the latest release
+gh release download --pattern '*.deb'
+
+# Specify multiple patterns
+gh release download -p '*.deb' -p '*.rpm'
+
+# Download the zip source archive
+gh release download v1.2.3 --archive=zip
+
+# Download to a specific directory
+gh release download v1.2.3 --dir ./downloads
+
+# Download a single asset and write to stdout
+gh release download v1.2.3 --pattern 'checksums.txt' --output -
+```
+
+---
+
+## Upload assets to a release
+
+```bash
+gh release upload <tag> <filename>... [flags]
+```
+
+### Flags
+
+| Flag | Description |
+|---|---|
+| `--clobber` | Overwrite existing assets of the same name |
+
+### Examples
+
+```bash
+# Upload a single file
+gh release upload v1.2.3 ./dist/app-linux.tgz
+
+# Upload multiple files
+gh release upload v1.2.3 ./dist/app-linux.tgz ./dist/app-darwin.tgz
+
+# Upload with display label
+gh release upload v1.2.3 './dist/app.zip#My App'
+
+# Overwrite an existing asset
+gh release upload v1.2.3 ./dist/app.tgz --clobber
+```
+
+---
+
+## Other subcommands
+
+<AccordionGroup>
+  <Accordion title="gh release list">
+    List releases in a repository.
+
+    ```bash
+    gh release list
+    gh release list --limit 10
+    gh release list --json tagName,name,isPrerelease,publishedAt
+    ```
+  </Accordion>
+
+  <Accordion title="gh release view">
+    Display information about a release.
+
+    ```bash
+    # View the latest release
+    gh release view
+
+    # View a specific release
+    gh release view v1.2.3
+
+    # Open in browser
+    gh release view v1.2.3 --web
+
+    # Output as JSON
+    gh release view v1.2.3 --json tagName,name,body,assets
+    ```
+  </Accordion>
+
+  <Accordion title="gh release edit">
+    Edit a release's title, notes, draft status, or prerelease flag.
+
+    ```bash
+    gh release edit v1.2.3 --title "Updated title"
+    gh release edit v1.2.3 --notes "Updated release notes"
+    gh release edit v1.2.3 --draft=false
+    gh release edit v1.2.3 --prerelease=false
+    ```
+  </Accordion>
+
+  <Accordion title="gh release delete">
+    Delete a release. This does not delete the associated git tag by default.
+
+    ```bash
+    gh release delete v1.2.3
+    gh release delete v1.2.3 --yes
+    # Also delete the git tag
+    gh release delete v1.2.3 --cleanup-tag
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Real-world workflow
+
+The following steps walk through a complete release workflow: tagging a version, creating the release with generated notes, uploading compiled assets, and sharing the release URL.
+
+<Steps>
+  <Step title="Tag the release commit">
+    ```bash
+    git tag -a v1.2.3 -m "Release v1.2.3"
+    git push origin v1.2.3
+    ```
+  </Step>
+
+  <Step title="Build your artifacts">
+    ```bash
+    # Example for a Go project
+    GOOS=linux GOARCH=amd64 go build -o dist/app-linux-amd64 .
+    GOOS=darwin GOARCH=arm64 go build -o dist/app-darwin-arm64 .
+    tar -czf dist/app-linux-amd64.tar.gz dist/app-linux-amd64
+    tar -czf dist/app-darwin-arm64.tar.gz dist/app-darwin-arm64
+    ```
+  </Step>
+
+  <Step title="Create the release with auto-generated notes">
+    ```bash
+    gh release create v1.2.3 \
+      --title "v1.2.3" \
+      --generate-notes \
+      ./dist/*.tar.gz
+    ```
+  </Step>
+
+  <Step title="View the release">
+    ```bash
+    gh release view v1.2.3
+    ```
+  </Step>
+
+  <Step title="Share the release URL">
+    ```bash
+    gh release view v1.2.3 --json url --jq '.url'
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+When creating a release with assets, `gh` temporarily saves the release as a draft while uploading assets, then publishes it. This prevents users from downloading an incomplete release.
+</Tip>
+
+---
+
+## Draft and prerelease workflow
+
+Use drafts to prepare a release before it's publicly visible, and prereleases to signal that a version is not yet stable.
+
+```bash
+# Create a draft release
+gh release create v2.0.0-rc.1 \
+  --title "v2.0.0 Release Candidate 1" \
+  --notes-file CHANGELOG.md \
+  --draft \
+  --prerelease
+
+# Upload additional assets later
+gh release upload v2.0.0-rc.1 ./dist/*.zip
+
+# Publish when ready
+gh release edit v2.0.0-rc.1 --draft=false --prerelease=false --title "v2.0.0"
+```

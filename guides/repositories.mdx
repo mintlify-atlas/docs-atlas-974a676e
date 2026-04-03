@@ -1,0 +1,361 @@
+---
+title: "Repositories"
+description: "Create, clone, fork, and manage GitHub repositories using the GitHub CLI."
+---
+
+The `gh repo` command lets you work with GitHub repositories from your terminal — creating new repos, cloning, forking, and managing settings.
+
+## Subcommands
+
+| Subcommand | Description |
+|---|---|
+| `create` | Create a new repository |
+| `clone` | Clone a repository locally |
+| `fork` | Create a fork of a repository |
+| `view` | Display repository information |
+| `edit` | Edit repository settings |
+| `list` | List repositories owned by a user or organization |
+| `delete` | Delete a repository |
+| `archive` | Archive a repository |
+| `unarchive` | Unarchive a repository |
+| `rename` | Rename a repository |
+| `sync` | Sync a repository |
+| `setdefault` | Configure the default repository for the current directory |
+| `deploy-key` | Manage deploy keys |
+| `autolink` | Manage autolink references |
+
+---
+
+## Create a repository
+
+```bash
+gh repo create [<name>] [flags]
+```
+
+Run `gh repo create` with no arguments to create a repository interactively. To create non-interactively, provide the repository name and a visibility flag.
+
+### Flags
+
+| Flag | Description |
+|---|---|
+| `--public` | Make the new repository public |
+| `--private` | Make the new repository private |
+| `--internal` | Make the new repository internal |
+| `--description <text>` | Description of the repository |
+| `--homepage <URL>` | Repository home page URL |
+| `--template <repository>` | Make the new repository based on a template repository |
+| `--clone` | Clone the new repository to the current directory |
+| `--add-readme` | Add a README file to the new repository |
+| `--gitignore <template>` | Specify a gitignore template for the repository |
+| `--license <keyword>` | Specify an Open Source License for the repository |
+| `--source <path>` | Specify path to local repository to use as source |
+| `--remote <name>` | Specify remote name for the new repository (requires `--source`) |
+| `--push` | Push local commits to the new repository (requires `--source`) |
+| `--team <name>` | The name of the organization team to be granted access |
+| `--include-all-branches` | Include all branches from template repository (requires `--template`) |
+| `--disable-issues` | Disable issues in the new repository |
+| `--disable-wiki` | Disable wiki in the new repository |
+
+<Tip>
+For available gitignore templates, visit the [github/gitignore](https://github.com/github/gitignore) repository. For license keywords, run `gh repo license list` or visit [choosealicense.com](https://choosealicense.com).
+</Tip>
+
+### Examples
+
+<CodeGroup>
+
+```bash Interactive create
+gh repo create
+```
+
+```bash New public repo with clone
+gh repo create my-project --public --clone
+```
+
+```bash Private repo in an org
+gh repo create my-org/my-project --private
+```
+
+```bash From a template
+gh repo create my-project --public --template owner/template-repo --clone
+```
+
+```bash From an existing local directory
+gh repo create my-project --private --source=. --remote=upstream --push
+```
+
+```bash With README, gitignore, and license
+gh repo create my-project --public \
+  --add-readme \
+  --gitignore Go \
+  --license mit \
+  --clone
+```
+
+</CodeGroup>
+
+---
+
+## Clone a repository
+
+```bash
+gh repo clone <repository> [<directory>] [-- <gitflags>...]
+```
+
+The `<repository>` argument accepts `OWNER/REPO` format. If you omit the `OWNER/` portion, it defaults to your authenticated user. You can also pass a full HTTPS or SSH URL.
+
+If the repository is a fork, its parent repository is automatically added as the `upstream` remote.
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--upstream-remote-name <name>` | `-u` | Upstream remote name when cloning a fork (default: `upstream`) |
+| `--no-upstream` | | Do not add an upstream remote when cloning a fork |
+
+### Examples
+
+```bash
+# Clone by owner/repo
+gh repo clone cli/cli
+
+# Clone to your own account (omit owner)
+gh repo clone myrepo
+
+# Clone with a full URL
+gh repo clone https://github.com/cli/cli
+
+# Clone to a custom directory
+gh repo clone cli/cli workspace/cli
+
+# Clone with extra git flags (shallow clone)
+gh repo clone cli/cli -- --depth=1
+
+# Clone a fork without adding an upstream remote
+gh repo clone myfork --no-upstream
+```
+
+---
+
+## Fork a repository
+
+```bash
+gh repo fork [<repository>] [-- <gitflags>...]
+```
+
+Without an argument, forks the repository you're currently in. By default, the new fork is set as your `origin` remote and any existing `origin` is renamed to `upstream`.
+
+### Flags
+
+| Flag | Description |
+|---|---|
+| `--clone` | Clone the fork |
+| `--remote` | Add a git remote for the fork |
+| `--remote-name <name>` | Specify the name for the new remote (default: `origin`) |
+| `--org <name>` | Create the fork in an organization |
+| `--fork-name <name>` | Rename the forked repository |
+| `--default-branch-only` | Only include the default branch in the fork |
+
+### Examples
+
+```bash
+# Fork the current repository
+gh repo fork
+
+# Fork a specific repository and clone it
+gh repo fork cli/cli --clone
+
+# Fork into an organization
+gh repo fork cli/cli --org myorg
+
+# Fork with a custom name
+gh repo fork cli/cli --fork-name my-cli-fork
+
+# Fork with only the default branch
+gh repo fork cli/cli --default-branch-only --clone
+```
+
+---
+
+## Other subcommands
+
+<AccordionGroup>
+  <Accordion title="gh repo view">
+    Display repository information.
+
+    ```bash
+    # View current repository
+    gh repo view
+
+    # View a specific repository
+    gh repo view cli/cli
+
+    # Open in browser
+    gh repo view cli/cli --web
+
+    # Output as JSON
+    gh repo view cli/cli --json name,description,url,isPrivate
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo edit">
+    Edit repository settings such as description, homepage, visibility, and feature toggles.
+
+    ```bash
+    gh repo edit --description "My updated description"
+    gh repo edit --visibility private
+    gh repo edit --enable-issues=false
+    gh repo edit --default-branch main
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo list">
+    List repositories for a user or organization.
+
+    ```bash
+    # List your own repositories
+    gh repo list
+
+    # List an organization's repositories
+    gh repo list myorg
+
+    # Filter by language
+    gh repo list --language Go
+
+    # Output as JSON
+    gh repo list --json name,url,isPrivate
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo delete">
+    Delete a repository. This action is irreversible.
+
+    ```bash
+    gh repo delete owner/repo --yes
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo archive and gh repo unarchive">
+    Archive or unarchive a repository.
+
+    ```bash
+    gh repo archive owner/repo
+    gh repo unarchive owner/repo
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo rename">
+    Rename a repository.
+
+    ```bash
+    gh repo rename new-name
+    gh repo rename new-name --repo owner/old-name
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo sync">
+    Sync a fork's branch with the upstream repository.
+
+    ```bash
+    gh repo sync
+    gh repo sync --branch main
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo setdefault">
+    Configure the default repository used by `gh` commands in the current directory.
+
+    ```bash
+    gh repo setdefault owner/repo
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo deploy-key">
+    Add, list, or delete deploy keys for a repository.
+
+    ```bash
+    gh repo deploy-key list
+    gh repo deploy-key add key.pub --title "CI key"
+    gh repo deploy-key delete 12345
+    ```
+  </Accordion>
+
+  <Accordion title="gh repo autolink">
+    Manage autolink references that automatically hyperlink identifiers in issues and pull requests.
+
+    ```bash
+    gh repo autolink list
+    gh repo autolink create TICKET https://example.com/issues/<num>
+    gh repo autolink delete 1
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Common workflows
+
+<Tabs>
+  <Tab title="New project">
+    Start a new project from scratch and push it to GitHub.
+
+    <Steps>
+      <Step title="Create the repository">
+        ```bash
+        gh repo create my-project --public --add-readme --gitignore Go --license mit --clone
+        cd my-project
+        ```
+      </Step>
+      <Step title="Add code and push">
+        ```bash
+        git add .
+        git commit -m "chore: initial commit"
+        git push
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Fork and contribute">
+    Fork an existing repository and open a pull request.
+
+    <Steps>
+      <Step title="Fork and clone">
+        ```bash
+        gh repo fork cli/cli --clone
+        cd cli
+        ```
+      </Step>
+      <Step title="Create a branch and make changes">
+        ```bash
+        git checkout -b fix/my-bug
+        # make changes...
+        git add . && git commit -m "fix: my bug"
+        ```
+      </Step>
+      <Step title="Push and open a PR">
+        ```bash
+        git push -u origin fix/my-bug
+        gh pr create --fill --base main
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Publish existing local project">
+    Push a local git repository to a new GitHub repository.
+
+    <Steps>
+      <Step title="Initialize git if needed">
+        ```bash
+        git init
+        git add .
+        git commit -m "chore: initial commit"
+        ```
+      </Step>
+      <Step title="Create and push to GitHub">
+        ```bash
+        gh repo create my-project --private --source=. --remote=origin --push
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>

@@ -1,0 +1,287 @@
+---
+title: "gh search"
+description: "Search GitHub repositories, issues, pull requests, commits, and code from the command line"
+---
+
+Search across GitHub using the GitHub search syntax, qualifier flags, or a combination of both.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh search repos">
+    Search for repositories on GitHub. Supports the full [GitHub repository search syntax](https://docs.github.com/search-github/searching-on-github/searching-for-repositories).
+
+    ```bash
+    gh search repos [<query>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--limit`, `-L` | int | `30` | Maximum number of repositories to fetch (1–1000) |
+    | `--order` | string | `desc` | Order of repositories returned: `asc` or `desc` (only used with `--sort`) |
+    | `--sort` | string | `best-match` | Sort fetched repositories: `forks`, `help-wanted-issues`, `stars`, or `updated` |
+    | `--archived` | bool | - | Filter based on the repository archived state (`true` or `false`) |
+    | `--created` | string | - | Filter based on created at date |
+    | `--followers` | string | - | Filter based on number of followers |
+    | `--include-forks` | string | - | Include forks in fetched repositories: `false`, `true`, or `only` |
+    | `--forks` | string | - | Filter on number of forks |
+    | `--good-first-issues` | string | - | Filter on number of issues with the 'good first issue' label |
+    | `--help-wanted-issues` | string | - | Filter on number of issues with the 'help wanted' label |
+    | `--match` | strings | - | Restrict search to specific field: `name`, `description`, or `readme` |
+    | `--visibility` | strings | - | Filter based on visibility: `public`, `private`, or `internal` |
+    | `--language` | string | - | Filter based on the coding language |
+    | `--license` | strings | - | Filter based on license type |
+    | `--updated` | string | - | Filter on last updated at date |
+    | `--size` | string | - | Filter on a size range, in kilobytes |
+    | `--stars` | string | - | Filter on number of stars |
+    | `--topic` | strings | - | Filter on topic |
+    | `--number-topics` | string | - | Filter on number of topics |
+    | `--owner` | strings | - | Filter on owner |
+    | `--web`, `-w` | bool | `false` | Open the search query in the web browser |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    # Search repositories matching keywords "cli" and "shell"
+    gh search repos cli shell
+
+    # Search public repos in the microsoft organization
+    gh search repos --owner=microsoft --visibility=public
+
+    # Search repositories with a set of topics
+    gh search repos --topic=unix,terminal
+
+    # Search repositories by coding language and number of good first issues
+    gh search repos --language=go --good-first-issues=">=10"
+
+    # Search repositories excluding archived repositories
+    gh search repos --archived=false
+    ```
+  </Accordion>
+
+  <Accordion title="gh search issues">
+    Search for issues on GitHub. Supports the full [GitHub issue search syntax](https://docs.github.com/search-github/searching-on-github/searching-issues-and-pull-requests).
+
+    ```bash
+    gh search issues [<query>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--limit`, `-L` | int | `30` | Maximum number of results to fetch (1–1000) |
+    | `--order` | string | `desc` | Order of results: `asc` or `desc` (only used with `--sort`) |
+    | `--sort` | string | `best-match` | Sort fetched results: `comments`, `created`, `interactions`, `reactions`, `reactions-+1`, `reactions--1`, `reactions-heart`, `reactions-smile`, `reactions-tada`, `reactions-thinking_face`, or `updated` |
+    | `--include-prs` | bool | `false` | Include pull requests in results |
+    | `--app` | string | - | Filter by GitHub App author |
+    | `--archived` | bool | - | Filter based on the repository archived state (`true` or `false`) |
+    | `--assignee` | string | - | Filter by assignee |
+    | `--author` | string | - | Filter by author |
+    | `--closed` | string | - | Filter on closed at date |
+    | `--commenter` | string | - | Filter based on comments by user |
+    | `--comments` | string | - | Filter on number of comments |
+    | `--created` | string | - | Filter based on created at date |
+    | `--match` | strings | - | Restrict search to specific field: `title`, `body`, or `comments` |
+    | `--interactions` | string | - | Filter on number of reactions and comments |
+    | `--involves` | string | - | Filter based on involvement of user |
+    | `--visibility` | strings | - | Filter based on repository visibility: `public`, `private`, or `internal` |
+    | `--label` | strings | - | Filter on label |
+    | `--language` | string | - | Filter based on the coding language |
+    | `--locked` | bool | `false` | Filter on locked conversation status |
+    | `--mentions` | string | - | Filter based on user mentions |
+    | `--milestone` | string | - | Filter by milestone title |
+    | `--no-assignee` | bool | `false` | Filter on missing assignee |
+    | `--no-label` | bool | `false` | Filter on missing label |
+    | `--no-milestone` | bool | `false` | Filter on missing milestone |
+    | `--no-project` | bool | `false` | Filter on missing project |
+    | `--project` | string | - | Filter on project board `owner/number` |
+    | `--reactions` | string | - | Filter on number of reactions |
+    | `--repo`, `-R` | strings | - | Filter on repository |
+    | `--state` | string | - | Filter based on state: `open` or `closed` |
+    | `--team-mentions` | string | - | Filter based on team mentions |
+    | `--updated` | string | - | Filter on last updated at date |
+    | `--owner` | strings | - | Filter on repository owner |
+    | `--web`, `-w` | bool | `false` | Open the search query in the web browser |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    # Search issues matching keywords "readme" and "typo"
+    gh search issues readme typo
+
+    # Search open issues assigned to yourself
+    gh search issues --assignee=@me --state=open
+
+    # Search issues with numerous comments
+    gh search issues --comments=">100"
+
+    # Search issues only from un-archived repositories
+    gh search issues --owner github --archived=false
+    ```
+  </Accordion>
+
+  <Accordion title="gh search prs">
+    Search for pull requests on GitHub. Supports the full [GitHub pull request search syntax](https://docs.github.com/search-github/searching-on-github/searching-issues-and-pull-requests).
+
+    ```bash
+    gh search prs [<query>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--limit`, `-L` | int | `30` | Maximum number of results to fetch (1–1000) |
+    | `--order` | string | `desc` | Order of results: `asc` or `desc` (only used with `--sort`) |
+    | `--sort` | string | `best-match` | Sort fetched results: `comments`, `reactions`, `reactions-+1`, `reactions--1`, `reactions-smile`, `reactions-thinking_face`, `reactions-heart`, `reactions-tada`, `interactions`, `created`, or `updated` |
+    | `--app` | string | - | Filter by GitHub App author |
+    | `--archived` | bool | - | Filter based on the repository archived state (`true` or `false`) |
+    | `--assignee` | string | - | Filter by assignee |
+    | `--author` | string | - | Filter by author |
+    | `--base`, `-B` | string | - | Filter on base branch name |
+    | `--checks` | string | - | Filter based on status of the checks: `pending`, `success`, or `failure` |
+    | `--closed` | string | - | Filter on closed at date |
+    | `--commenter` | string | - | Filter based on comments by user |
+    | `--comments` | string | - | Filter on number of comments |
+    | `--created` | string | - | Filter based on created at date |
+    | `--draft` | bool | - | Filter based on draft state |
+    | `--head`, `-H` | string | - | Filter on head branch name |
+    | `--match` | strings | - | Restrict search to specific field: `title`, `body`, or `comments` |
+    | `--interactions` | string | - | Filter on number of reactions and comments |
+    | `--involves` | string | - | Filter based on involvement of user |
+    | `--visibility` | strings | - | Filter based on repository visibility: `public`, `private`, or `internal` |
+    | `--label` | strings | - | Filter on label |
+    | `--language` | string | - | Filter based on the coding language |
+    | `--locked` | bool | `false` | Filter on locked conversation status |
+    | `--mentions` | string | - | Filter based on user mentions |
+    | `--merged` | bool | `false` | Filter based on merged state |
+    | `--merged-at` | string | - | Filter on merged at date |
+    | `--milestone` | string | - | Filter by milestone title |
+    | `--no-assignee` | bool | `false` | Filter on missing assignee |
+    | `--no-label` | bool | `false` | Filter on missing label |
+    | `--no-milestone` | bool | `false` | Filter on missing milestone |
+    | `--no-project` | bool | `false` | Filter on missing project |
+    | `--project` | string | - | Filter on project board `owner/number` |
+    | `--reactions` | string | - | Filter on number of reactions |
+    | `--repo`, `-R` | strings | - | Filter on repository |
+    | `--review` | string | - | Filter based on review status: `none`, `required`, `approved`, or `changes_requested` |
+    | `--review-requested` | string | - | Filter on user or team requested to review |
+    | `--reviewed-by` | string | - | Filter on user who reviewed |
+    | `--state` | string | - | Filter based on state: `open` or `closed` |
+    | `--team-mentions` | string | - | Filter based on team mentions |
+    | `--updated` | string | - | Filter on last updated at date |
+    | `--owner` | strings | - | Filter on repository owner |
+    | `--web`, `-w` | bool | `false` | Open the search query in the web browser |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    # Search pull requests matching keywords "fix" and "bug"
+    gh search prs fix bug
+
+    # Search draft pull requests in cli repository
+    gh search prs --repo=cli/cli --draft
+
+    # Search open pull requests requesting your review
+    gh search prs --review-requested=@me --state=open
+
+    # Search merged pull requests assigned to yourself
+    gh search prs --assignee=@me --merged
+    ```
+  </Accordion>
+
+  <Accordion title="gh search commits">
+    Search for commits on GitHub. Supports the full [GitHub commit search syntax](https://docs.github.com/search-github/searching-on-github/searching-commits).
+
+    ```bash
+    gh search commits [<query>] [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--limit`, `-L` | int | `30` | Maximum number of commits to fetch (1–1000) |
+    | `--order` | string | `desc` | Order of commits returned: `asc` or `desc` (only used with `--sort`) |
+    | `--sort` | string | `best-match` | Sort fetched commits: `author-date` or `committer-date` |
+    | `--author` | string | - | Filter by author |
+    | `--author-date` | string | - | Filter based on authored date |
+    | `--author-email` | string | - | Filter on author email |
+    | `--author-name` | string | - | Filter on author name |
+    | `--committer` | string | - | Filter by committer |
+    | `--committer-date` | string | - | Filter based on committed date |
+    | `--committer-email` | string | - | Filter on committer email |
+    | `--committer-name` | string | - | Filter on committer name |
+    | `--hash` | string | - | Filter by commit hash |
+    | `--merge` | bool | - | Filter on merge commits |
+    | `--parent` | string | - | Filter by parent hash |
+    | `--repo`, `-R` | strings | - | Filter on repository |
+    | `--tree` | string | - | Filter by tree hash |
+    | `--owner` | strings | - | Filter on repository owner |
+    | `--visibility` | strings | - | Filter based on repository visibility: `public`, `private`, or `internal` |
+    | `--web`, `-w` | bool | `false` | Open the search query in the web browser |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    # Search commits matching keywords "readme" and "typo"
+    gh search commits readme typo
+
+    # Search commits committed by user "monalisa"
+    gh search commits --committer=monalisa
+
+    # Search commits authored by users with name "Jane Doe"
+    gh search commits --author-name="Jane Doe"
+
+    # Search commits authored before February 1st, 2022
+    gh search commits --author-date="<2022-02-01"
+    ```
+  </Accordion>
+
+  <Accordion title="gh search code">
+    Search within code in GitHub repositories. Uses the legacy GitHub code search engine — results may differ from github.com. See [GitHub code search syntax](https://docs.github.com/search-github/searching-on-github/searching-code).
+
+    ```bash
+    gh search code <query> [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--limit`, `-L` | int | `30` | Maximum number of code results to fetch (1–1000) |
+    | `--extension` | string | - | Filter on file extension |
+    | `--filename` | string | - | Filter on filename |
+    | `--match` | strings | - | Restrict search to file contents or file path: `file` or `path` |
+    | `--language` | string | - | Filter results by language |
+    | `--repo`, `-R` | strings | - | Filter on repository |
+    | `--size` | string | - | Filter on size range, in kilobytes |
+    | `--owner` | strings | - | Filter on owner |
+    | `--web`, `-w` | bool | `false` | Open the search query in the web browser |
+    | `--json` | string | - | Output JSON with specified fields |
+    | `--jq`, `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template`, `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    # Search code matching "react" and "lifecycle"
+    gh search code react lifecycle
+
+    # Search code matching "error handling"
+    gh search code "error handling"
+
+    # Search code matching "deque" in Python files
+    gh search code deque --language=python
+
+    # Search code matching "cli" in repositories owned by microsoft organization
+    gh search code cli --owner=microsoft
+
+    # Search code matching "panic" in the GitHub CLI repository
+    gh search code panic --repo cli/cli
+
+    # Search code matching keyword "lint" in package.json files
+    gh search code lint --filename package.json
+    ```
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,201 @@
+---
+title: "gh run"
+description: "Manage GitHub Actions workflow runs from the command line"
+---
+
+List, view, watch, rerun, cancel, download artifacts from, and delete GitHub Actions workflow runs.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh run list">
+    List recent workflow runs. Supports filtering by workflow, branch, event, status, actor, commit, and date.
+
+    Note: providing a workflow name to `-w` will not fetch disabled workflows unless `-a` is also passed.
+
+    ```bash
+    gh run list [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--limit` | `-L` | int | `20` | Maximum number of runs to fetch |
+    | `--workflow` | `-w` | string | - | Filter runs by workflow |
+    | `--branch` | `-b` | string | - | Filter runs by branch |
+    | `--user` | `-u` | string | - | Filter runs by user who triggered the run |
+    | `--event` | `-e` | string | - | Filter runs by which event triggered the run |
+    | `--status` | `-s` | string | - | Filter runs by status (one of: `queued`, `in_progress`, `completed`, `requested`, `waiting`, `action_required`, `cancelled`, `failure`, `neutral`, `skipped`, `stale`, `startup_failure`, `success`, `timed_out`) |
+    | `--created` | | string | - | Filter runs by the date it was created |
+    | `--commit` | `-c` | string | - | Filter runs by the SHA of the commit |
+    | `--all` | `-a` | bool | `false` | Include disabled workflows |
+    | `--json` | | string | - | Output JSON with specified fields |
+    | `--jq` | `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template` | `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    gh run list --workflow triage.yml --branch main --status failure --limit 5
+    ```
+  </Accordion>
+
+  <Accordion title="gh run view">
+    View a summary of a workflow run, including jobs, annotations, and artifacts. Use `--log` or `--log-failed` to stream log output.
+
+    ```bash
+    gh run view [<run-id>] [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--verbose` | `-v` | bool | `false` | Show job steps |
+    | `--exit-status` | | bool | `false` | Exit with non-zero status if run failed |
+    | `--job` | `-j` | string | - | View a specific job ID from a run |
+    | `--log` | | bool | `false` | View full log for either a run or specific job |
+    | `--log-failed` | | bool | `false` | View the log for any failed steps in a run or specific job |
+    | `--web` | `-w` | bool | `false` | Open run in the browser |
+    | `--attempt` | `-a` | uint64 | `0` | The attempt number of the workflow run |
+    | `--json` | | string | - | Output JSON with specified fields |
+    | `--jq` | `-q` | string | - | Filter JSON output using a jq expression |
+    | `--template` | `-t` | string | - | Format JSON output using a Go template |
+
+    **Example:**
+    ```bash
+    # View a specific run
+    gh run view 12345
+
+    # View a specific attempt
+    gh run view 12345 --attempt 3
+
+    # View a specific job within a run
+    gh run view --job 456789
+
+    # View full log for a job
+    gh run view --log --job 456789
+
+    # Exit non-zero if run failed
+    gh run view 0451 --exit-status && echo "run pending or passed"
+    ```
+  </Accordion>
+
+  <Accordion title="gh run watch">
+    Watch a run until it completes, showing its progress. By default all steps are displayed; use `--compact` to show only relevant or failed steps.
+
+    Note: does not support fine-grained PATs (requires `checks:read` permission).
+
+    ```bash
+    gh run watch <run-id> [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--exit-status` | | bool | `false` | Exit with non-zero status if run fails |
+    | `--compact` | | bool | `false` | Show only relevant/failed steps |
+    | `--interval` | `-i` | int | `3` | Refresh interval in seconds |
+
+    **Example:**
+    ```bash
+    # Watch a run until it's done
+    gh run watch
+
+    # Watch in compact mode
+    gh run watch --compact
+
+    # Run a command when the run finishes
+    gh run watch && notify-send 'run is done!'
+    ```
+  </Accordion>
+
+  <Accordion title="gh run rerun">
+    Rerun an entire run, only failed jobs, or a specific job from a run.
+
+    Note: the job ID required by `--job` is the database ID, not the number shown in the GitHub URL. Retrieve it with:
+    ```bash
+    gh run view <run-id> --json jobs --jq '.jobs[] | {name, databaseId}'
+    ```
+
+    ```bash
+    gh run rerun [<run-id>] [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--failed` | | bool | `false` | Rerun only failed jobs, including dependencies |
+    | `--job` | `-j` | string | - | Rerun a specific job ID from a run, including dependencies |
+    | `--debug` | `-d` | bool | `false` | Rerun with debug logging |
+
+    **Example:**
+    ```bash
+    gh run rerun 12345
+    gh run rerun 12345 --failed
+    gh run rerun --job 456789 --debug
+    ```
+  </Accordion>
+
+  <Accordion title="gh run cancel">
+    Cancel a workflow run. Use `--force` to force-cancel a run that is stuck.
+
+    ```bash
+    gh run cancel [<run-id>] [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--force` | | bool | `false` | Force cancel a workflow run |
+
+    **Example:**
+    ```bash
+    gh run cancel 12345
+    gh run cancel 12345 --force
+    ```
+  </Accordion>
+
+  <Accordion title="gh run download">
+    Download artifacts generated by a GitHub Actions workflow run. Each artifact's contents are extracted into a separate directory named after the artifact, unless only one artifact is selected (in which case it is extracted into the current directory).
+
+    By default downloads the latest artifact. Use a `<run-id>` to target a specific run.
+
+    ```bash
+    gh run download [<run-id>] [flags]
+    ```
+
+    | Flag | Short | Type | Default | Description |
+    |------|-------|------|---------|-------------|
+    | `--dir` | `-D` | string | `.` | The directory to download artifacts into |
+    | `--name` | `-n` | stringArray | - | Download artifacts that match any of the given names |
+    | `--pattern` | `-p` | stringArray | - | Download artifacts that match a glob pattern |
+
+    **Example:**
+    ```bash
+    # Download all artifacts from a run
+    gh run download <run-id>
+
+    # Download a specific artifact by name
+    gh run download <run-id> -n my-artifact
+
+    # Download artifacts matching a pattern across all runs
+    gh run download -p "dist-*"
+
+    # Download to a specific directory
+    gh run download <run-id> -D ./output
+    ```
+  </Accordion>
+
+  <Accordion title="gh run delete">
+    Delete a workflow run. Only completed runs can be deleted.
+
+    ```bash
+    gh run delete [<run-id>]
+    ```
+
+    This subcommand has no additional flags beyond the global `-R`/`--repo` override. If no run ID is provided and the terminal is interactive, a prompt is shown to select from recent runs.
+
+    **Example:**
+    ```bash
+    # Interactively select a run to delete
+    gh run delete
+
+    # Delete a specific run
+    gh run delete 12345
+    ```
+  </Accordion>
+</AccordionGroup>

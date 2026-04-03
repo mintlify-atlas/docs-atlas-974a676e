@@ -1,0 +1,31 @@
+---
+title: "gh org"
+description: "Manage GitHub organizations from the command line"
+---
+
+Work with GitHub organizations that the authenticated user belongs to.
+
+## Subcommands
+
+<AccordionGroup>
+  <Accordion title="gh org list">
+    List organizations for the authenticated user.
+
+    ```bash
+    gh org list [flags]
+    ```
+
+    | Flag | Type | Default | Description |
+    |------|------|---------|-------------|
+    | `--limit`, `-L` | int | `30` | Maximum number of organizations to list |
+
+    **Example:**
+    ```bash
+    # List the first 30 organizations
+    gh org list
+
+    # List more organizations
+    gh org list --limit 100
+    ```
+  </Accordion>
+</AccordionGroup>

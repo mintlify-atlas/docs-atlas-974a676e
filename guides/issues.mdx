@@ -1,0 +1,316 @@
+---
+title: "Issues"
+description: "Create, manage, and track issues using the GitHub CLI."
+---
+
+The `gh issue` command lets you manage GitHub issues directly from your terminal — from creating and labeling issues to linking development branches and locking conversations.
+
+## Subcommands
+
+| Subcommand | Description |
+|---|---|
+| `create` | Create a new issue |
+| `list` | List issues in a repository |
+| `view` | Display the details of an issue |
+| `edit` | Edit an issue |
+| `close` | Close an issue |
+| `reopen` | Reopen an issue |
+| `comment` | Add a comment to an issue |
+| `delete` | Delete an issue |
+| `develop` | Manage linked development branches |
+| `lock` | Lock an issue conversation |
+| `pin` | Pin an issue to a repository |
+| `unpin` | Unpin an issue from a repository |
+| `transfer` | Transfer an issue to another repository |
+| `status` | Show the status of relevant issues |
+
+---
+
+## Create an issue
+
+```bash
+gh issue create [flags]
+```
+
+<Note>
+Without `--title` and `--body`, `gh issue create` opens an interactive prompt. In non-interactive environments, both flags are required.
+</Note>
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--title <text>` | `-t` | Supply a title. Will prompt for one otherwise |
+| `--body <text>` | `-b` | Supply a body. Will prompt for one otherwise |
+| `--body-file <file>` | `-F` | Read body text from a file (use `-` for stdin) |
+| `--assignee <login>` | `-a` | Assign people by their login. Use `@me` to self-assign, `@copilot` to assign Copilot |
+| `--label <name>` | `-l` | Add labels by name |
+| `--project <title>` | `-p` | Add the issue to projects by title |
+| `--milestone <name>` | `-m` | Add the issue to a milestone by name |
+| `--template <name>` | `-T` | Template name to use as starting body text |
+| `--editor` | `-e` | Skip prompts and open the text editor to write the title and body |
+| `--web` | `-w` | Open the browser to create an issue |
+| `--recover <file>` | | Recover input from a failed run of create |
+
+<Info>
+Adding an issue to projects requires the `project` scope. Run `gh auth refresh -s project` to authorize.
+</Info>
+
+### Examples
+
+<CodeGroup>
+
+```bash Basic create
+gh issue create --title "I found a bug" --body "Nothing works"
+```
+
+```bash With labels and assignees
+gh issue create \
+  --title "Login page crashes on mobile" \
+  --body "Steps to reproduce: open on iOS Safari" \
+  --label "bug,help wanted" \
+  --assignee "@me"
+```
+
+```bash Assign Copilot
+gh issue create --title "Refactor auth module" --assignee "@copilot"
+```
+
+```bash Use a template
+gh issue create --template "Bug Report"
+```
+
+```bash Add to a project
+gh issue create --title "Q1 roadmap item" --project "Roadmap"
+```
+
+</CodeGroup>
+
+---
+
+## List issues
+
+```bash
+gh issue list [flags]
+```
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--state <state>` | `-s` | Filter by state: `open`, `closed`, `all` (default: `open`) |
+| `--label <name>` | `-l` | Filter by label |
+| `--assignee <login>` | `-a` | Filter by assignee |
+| `--author <login>` | `-A` | Filter by author |
+| `--mention <login>` | | Filter by mention |
+| `--milestone <title>` | `-m` | Filter by milestone number or title |
+| `--search <query>` | `-S` | Search issues with a query |
+| `--limit <number>` | `-L` | Maximum number of issues to fetch (default: 30) |
+| `--web` | `-w` | List issues in the web browser |
+| `--json <fields>` | | Output specified fields in JSON format |
+| `--jq <expression>` | | Filter JSON output using a jq expression |
+| `--template <format>` | | Format JSON output using a Go template |
+
+### Examples
+
+<CodeGroup>
+
+```bash List by label
+gh issue list --label "bug" --label "help wanted"
+```
+
+```bash List your assigned issues
+gh issue list --assignee "@me"
+```
+
+```bash List by author
+gh issue list --author monalisa
+```
+
+```bash List by milestone
+gh issue list --milestone "The big 1.0"
+```
+
+```bash Search with query syntax
+gh issue list --search "error no:assignee sort:created-asc"
+```
+
+```bash List all issues (open and closed)
+gh issue list --state all
+```
+
+</CodeGroup>
+
+### JSON output
+
+```bash
+# Get issue numbers and titles
+gh issue list --json number,title
+
+# Extract titles using jq
+gh issue list --json number,title --jq '.[].title'
+
+# List unassigned bugs with their URLs
+gh issue list \
+  --label bug \
+  --json number,title,url \
+  --jq '.[] | "\(.number): \(.title) \(.url)"'
+```
+
+---
+
+## Development branches with `gh issue develop`
+
+Link a branch to an issue to track development work. GitHub will show the linked branch on the issue page.
+
+```bash
+gh issue develop [flags] {<number> | <url>}
+```
+
+### Flags
+
+| Flag | Short | Description |
+|---|---|---|
+| `--base <branch>` | `-b` | Name of the base branch (default: repository default branch) |
+| `--branch-repo <repo>` | | Name or URL of the repository where the branch should be created |
+| `--checkout` | `-c` | Checkout the branch after creating it |
+| `--list` | `-l` | List linked branches for the issue |
+| `--name <name>` | `-n` | Name of the branch to create |
+
+### Examples
+
+```bash
+# Create and checkout a branch linked to issue #42
+gh issue develop 42 --checkout
+
+# Create a branch with a specific name
+gh issue develop 42 --name fix/login-bug --checkout
+
+# Create a branch from a non-default base
+gh issue develop 42 --base develop --checkout
+
+# List branches linked to an issue
+gh issue develop 42 --list
+```
+
+---
+
+## Other subcommands
+
+<AccordionGroup>
+  <Accordion title="gh issue view">
+    Display the details of an issue.
+
+    ```bash
+    # View a specific issue
+    gh issue view 42
+
+    # Open in browser
+    gh issue view 42 --web
+
+    # Output as JSON
+    gh issue view 42 --json number,title,body,state,labels
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue edit">
+    Edit an issue's title, body, assignees, labels, projects, or milestone.
+
+    ```bash
+    gh issue edit 42 --title "Updated title" --add-label enhancement
+    gh issue edit 42 --add-assignee monalisa --remove-label bug
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue close and gh issue reopen">
+    ```bash
+    gh issue close 42 --comment "Resolved in PR #101"
+    gh issue reopen 42
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue comment">
+    Add a comment to an issue.
+
+    ```bash
+    gh issue comment 42 --body "Can you share reproduction steps?"
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue delete">
+    Permanently delete an issue. This action cannot be undone.
+
+    ```bash
+    gh issue delete 42 --yes
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue lock and gh issue pin">
+    Lock an issue conversation or pin it to the repository.
+
+    ```bash
+    # Lock with a reason
+    gh issue lock 42 --reason "resolved"
+
+    # Pin to the repository
+    gh issue pin 42
+
+    # Unpin
+    gh issue unpin 42
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue transfer">
+    Transfer an issue to a different repository.
+
+    ```bash
+    gh issue transfer 42 owner/other-repo
+    ```
+  </Accordion>
+
+  <Accordion title="gh issue status">
+    Show relevant issues: issues you created, issues assigned to you, and issues that mention you.
+
+    ```bash
+    gh issue status
+    ```
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Typical workflow
+
+<Steps>
+  <Step title="Create an issue">
+    ```bash
+    gh issue create \
+      --title "Button does not respond on Safari" \
+      --body "Clicking the Submit button on iOS Safari 16 does nothing." \
+      --label bug \
+      --assignee "@me"
+    ```
+  </Step>
+
+  <Step title="Create a linked development branch">
+    ```bash
+    gh issue develop 42 --name fix/safari-button --checkout
+    ```
+  </Step>
+
+  <Step title="Work on the fix, then create a PR">
+    ```bash
+    git add .
+    git commit -m "fix: handle click events on Safari 16"
+    gh pr create --fill --base main
+    ```
+  </Step>
+
+  <Step title="Close the issue when resolved">
+    ```bash
+    # Issues linked via "Closes #42" in the PR body close automatically on merge.
+    # To close manually:
+    gh issue close 42 --comment "Fixed in PR #101"
+    ```
+  </Step>
+</Steps>
